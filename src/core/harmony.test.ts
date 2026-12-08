@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  dativeSuffix,
   genitiveSuffix,
   locativeSuffix,
   personalSuffix,
@@ -136,6 +137,27 @@ describe("locativeSuffix", () => {
     ["кафе", "кафеде"],
   ])("%s → %s", (word, form) => {
     expect(word + locativeSuffix(word)).toBe(form);
+  });
+});
+
+describe("dativeSuffix", () => {
+  // From the tutor's 4 Dec notes (direction "to").
+  it.each([
+    ["Италия", "Италияға"],
+    ["Фукуок", "Фукуокқа"],
+    ["Тараз", "Таразға"],
+    ["Шымкент", "Шымкентке"],
+    ["Бангкок", "Бангкокқа"],
+    ["Сингапур", "Сингапурға"],
+    ["Алматы", "Алматыға"],
+    ["Қазақстан", "Қазақстанға"],
+    ["Испания", "Испанияға"],
+    ["Германия", "Германияға"],
+    ["саябақ", "саябаққа"],
+    ["үй", "үйге"],
+    ["жұмыс", "жұмысқа"],
+  ])("%s → %s", (word, form) => {
+    expect(word + dativeSuffix(word)).toBe(form);
   });
 });
 

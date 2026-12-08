@@ -2138,8 +2138,148 @@ tomorrow i drink coffee - ертең кофе ішемін
 
 ұйқым қанбады - I didn’t sleep enough
 
+4 Dec 
+
+  
+
+бүгін не істедің? - what did you do today?
+
+  
+
+ істеу - to do 
+
+  
+
+жұмыс істедім, кешкі ас жедім, шай іштім 
+
+  
+
+ тамақ жеу - to eat food
+
+ түскі ас жеу - to eat lunch
+
+ кешкі ас жеу - to eat dinner
+
+ шай ішу - to drink tea
+
+  
+
+ертең не істейсің? - what will you do tomorrow?
+
+  
+
+ертең кофе ішемін, демаламын, кафеде түскі ас жеймін
+
+әйелім кафеде түскі ас жейді
+
+келесі апта Қазастанға барамыз
+
+ертең саябаққа барамын 
+
+next year I will go to Spain - келесі жылы Испанияға барамын
+
+келесі жылы Германияға барамын
+
+ жыл - year 
+
+  келесі жылы - next year 
+
+ өткен - last / past 
+
+  өткен жылы - last year
+
+  өткен аптада - last week 
+
+ саябақ - park 
+
+ келесі - next
+
+ демалу - to rest
+
+ -ға бару - to go 
+
+ -ға келу - to come / arrive
+
+  
+
+I came home **early** - үйге **ерте** келдім 
+
+I came home **late** - үйге **кеш** келдім
+
+my friend came home late - досым үйге кеш келді
+
   
   
+  
+
+1.  ояну - to wake up 
+      
+    1.  past: бүгін ерте ояндым
+    2.  present/future: ертең кеш оянамын
+2.  тамақ пісіру - to cook food
+      
+    1.  past: кеше тамақ пісірдім
+    2.  present/future: жақсы досым келесі апта тамақ пісіреді
+3.  үй жинау - to clean the house \[lit: жинау - gather\]
+      
+    1.  past: кеше қызым үй жинады
+    2.  present/future: ертең үй жинаймын
+4.  кітап оқу - to read a book (оқу - study/read)
+      
+    1.  past: өткен аптада жақсы кітап оқыдым
+    2.  present/future: келесі аптада жаңа кітап оқимын
+
+  
+  
+
+Past (-ды / ді / ты / ті) Present/future (-а / е / й)
+
+  
+
+мен   істедім   істеймін
+
+сен  істедің   істейсің
+
+сіз  істедіңіз   істейсіз
+
+ол  істеді   істейді
+
+біз  істедік   істейміз
+
+сендер
+
+сіздер
+
+олар
+
+  
+  
+  
+  
+
+Direction (to) →
+
+after voiceless consonants (с / т / к / қ / п / ш / щ / б / в / г / д ) → қа / ке
+
+after anything else →  -ға / ге  
+
+  
+
+ Италияға
+
+ Берлинға
+
+ Фукуокқа
+
+ Таразға
+
+ Шымкентке - 
+
+ Бангкокқа - to Bangkok
+
+ Сингапурға - to Singapore
+
+ Алматыға - to Almaty  
 
 # Quiz  
 

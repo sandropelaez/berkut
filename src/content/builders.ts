@@ -6,6 +6,7 @@
 
 import type { ExercisePrompt, ExerciseType, TeachPrompt } from "@/core/types";
 import {
+  dativeSuffix,
   finalClass,
   isSoft,
   locativeSuffix,
@@ -190,6 +191,16 @@ export function pluralDrill(word: string, hintEn: string): Item {
 export function locDrill(before: string, word: string, after: string, hintEn: string): Item {
   const correct = locativeSuffix(word);
   const candidates = [flip(correct), swapConsonant(correct, correct[0] === "т" ? "д" : "т")];
+  return fill(`${before}${word}`, after, correct, pickTwo(correct, candidates), hintEn);
+}
+
+/** Direction "to" (-ға/-ге/-қа/-ке) on `word`. */
+export function dirDrill(before: string, word: string, after: string, hintEn: string): Item {
+  const correct = dativeSuffix(word);
+  // Wrong harmony (ға ↔ ге), wrong voicing (ға ↔ қа), or the locative by mistake.
+  const OTHER_HARMONY: Record<string, string> = { ға: "ге", ге: "ға", қа: "ке", ке: "қа" };
+  const OTHER_VOICING: Record<string, string> = { ға: "қа", қа: "ға", ге: "ке", ке: "ге" };
+  const candidates = [OTHER_HARMONY[correct]!, OTHER_VOICING[correct]!, locativeSuffix(word)];
   return fill(`${before}${word}`, after, correct, pickTwo(correct, candidates), hintEn);
 }
 

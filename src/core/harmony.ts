@@ -131,6 +131,14 @@ export function locativeSuffix(word: string): string {
   return finalClass(word) === "voiceless" ? pick(word, "та", "те") : pick(word, "да", "де");
 }
 
+// ─── Direction "to": -ға/-ге, -қа/-ке ─────────────────────────────────────
+// -қа/-ке after a voiceless final (с т к қ п ш щ б в г д …), -ға/-ге after
+// anything else: Шымкент**ке**, Бангкок**қа**, Сингапур**ға**, Алматы**ға**.
+// (Possessed forms менің жұмысым**а**, оның жұмысы**на** are not handled.)
+export function dativeSuffix(word: string): string {
+  return finalClass(word) === "voiceless" ? pick(word, "қа", "ке") : pick(word, "ға", "ге");
+}
+
 // ─── Genitive "'s / of": -ның/-нің, -дың/-дің, -тың/-тің ─────────────────
 export function genitiveSuffix(word: string): string {
   const f = finalClass(word);
