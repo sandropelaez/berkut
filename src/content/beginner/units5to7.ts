@@ -2,6 +2,7 @@
 // place, and the present-future tense. Built from the beginner tutoring notes.
 import {
   conjCell,
+  dirDrill,
   en,
   fill,
   kk,
@@ -663,7 +664,7 @@ export const unit7: ContentUnit = {
   titleEn: "Everyday Verbs — Present Tense",
   cefr: "A1",
   emoji: "☕",
-  description: "Everyday verbs in the present/future tense, word order, food & drink, negatives, yes/no questions, and saying what you like and need.",
+  description: "Everyday verbs in the present/future tense, word order, food & drink, negatives, yes/no questions, saying what you like and need, the past tense, and going places (-ға / -ге).",
   culturalNote:
     "Tea (шай) is at the heart of Kazakh hospitality — usually strong black tea with milk (сүтпен). The host pours only a little at a time and keeps refilling your cup; a cup filled to the brim can be a hint that it's time to leave!",
   vocab: [
@@ -714,6 +715,14 @@ export const unit7: ContentUnit = {
     ["uyqy", "ұйқы", "sleep (noun)"],
     ["qanu", "қану", "to get enough (ұйқым қанды = I slept enough)"],
     ["tez", "тез", "quick"],
+    ["tuski_as", "түскі ас", "lunch"],
+    ["keshki_as", "кешкі ас", "dinner"],
+    ["oqu", "оқу", "to read / study (оқимын = I read)"],
+    ["zhana", "жаңа", "new"],
+    ["zhyl", "жыл", "year"],
+    ["kelesi", "келесі", "next (келесі жылы = next year)"],
+    ["otken", "өткен", "last / past (өткен аптада = last week)"],
+    ["saiabaq", "саябақ", "park"],
   ],
   lessons: [
     {
@@ -1262,6 +1271,92 @@ export const unit7: ContentUnit = {
         spot("Жұмыстан шықтым.", "I left work."),
         en("My day went well.", "Күнім жақсы өтті", ["аптам", "өтеді"]),
         spot("Ұйқым қанмады.", "I didn't sleep enough.", "Ұйқым қанбады."),
+      ],
+    },
+    {
+      id: "u7-b12",
+      titleKk: "Ертең не істейсің?",
+      titleEn: "What did you do? What will you do?",
+      items: [
+        teach("Yesterday or tomorrow: same verb, two tenses", {
+          body: [
+            "Past: **-ды / -ді / -ты / -ті** + ending (істе**дім**). Present / future: **-а / -е / -й** + ending (істе**ймін**).",
+            "The time word goes first: **кеше**, **өткен аптада** (last week) → past; **ертең**, **келесі аптада** (next week) → present / future.",
+          ],
+          table: {
+            headers: ["Verb", "Past", "Present / future"],
+            rows: [
+              ["ояну — to wake up", "Бүгін ерте оян**дым**.", "Ертең кеш оян**амын**."],
+              ["тамақ пісіру — to cook", "Кеше тамақ пісір**дім**.", "Жақсы досым келесі апта тамақ пісір**еді**."],
+              ["үй жинау — to clean the house", "Кеше қызым үй жина**ды**.", "Ертең үй жина**ймын**."],
+              ["кітап оқу — to read a book", "Өткен аптада жақсы кітап оқы**дым**.", "Келесі аптада жаңа кітап оқи**мын**."],
+            ],
+          },
+          examples: [
+            { kk: "Бүгін не істедің?", en: "What did you do today?" },
+            { kk: "Жұмыс істедім, кешкі ас жедім, шай іштім.", en: "I worked, ate dinner and drank tea." },
+            { kk: "Ертең не істейсің?", en: "What will you do tomorrow?" },
+            { kk: "Ертең кофе ішемін, демаламын, кафеде түскі ас жеймін.", en: "Tomorrow I'll drink coffee, rest and have lunch in a cafe." },
+            { kk: "Әйелім кафеде түскі ас жейді.", en: "My wife has lunch in a cafe." },
+          ],
+          tip: "**Түскі ас** = lunch, **кешкі ас** = dinner. Watch **оқу**: the present is оқ**и**мын, but the past is regular: оқы**дым**.",
+        }),
+        match([
+          ["түскі ас", "lunch"],
+          ["кешкі ас", "dinner"],
+          ["өткен", "last / past"],
+          ["келесі", "next"],
+          ["жаңа", "new"],
+        ]),
+        reply("Бүгін не істедің?", "What did you do today?", "Жұмыс істедім, кешкі ас жедім.", ["Ертең кофе ішемін.", "Жұмыс істеймін бе?"]),
+        reply("Ертең не істейсің?", "What will you do tomorrow?", "Демаламын, кафеде түскі ас жеймін.", ["Кешкі ас жедім.", "Кеше демалдым."]),
+        pastDrill("Кеше қызым үй ", "жинау", "ол", ".", "Yesterday my daughter cleaned the house."),
+        verbDrill("Ертең үй ", "жинау", "мен", ".", "Tomorrow I'll clean the house."),
+        kk("Өткен аптада жақсы кітап оқыдым.", "Last week I read a good book.", ["Next week I'll read a new book.", "Last week I wrote a good book.", "Every week I read a good book."]),
+        en("Next week I'll read a new book.", "Келесі аптада жаңа кітап оқимын", ["оқыдым", "өткен"]),
+        spot("Кеше тамақ пісіремін.", "Yesterday I cooked food.", "Кеше тамақ пісірдім."),
+        typeIt("dinner", "кешкі ас"),
+      ],
+    },
+    {
+      id: "u7-b13",
+      titleKk: "Саябаққа барамын",
+      titleEn: "Going to: -ға / -ге / -қа / -ке",
+      items: [
+        teach("To: -ға / -ге, -қа / -ке", {
+          body: ["**-ға бару** = to go to, **-ға келу** = to come to. The place takes the *to* ending."],
+          table: {
+            headers: ["Word ends in", "Add", "Example"],
+            rows: [
+              ["a voiceless sound (с т к қ п ш щ б в г д)", "-қа / -ке", "Бангкок**қа**, Фукуок**қа**, Шымкент**ке**, саябақ**қа**"],
+              ["anything else", "-ға / -ге", "Сингапур**ға**, Алматы**ға**, Тараз**ға**, Италия**ға**, үй**ге**"],
+            ],
+          },
+          examples: [
+            { kk: "Ертең саябаққа барамын.", en: "Tomorrow I'll go to the park." },
+            { kk: "Келесі апта Қазақстанға барамыз.", en: "Next week we'll go to Kazakhstan." },
+            { kk: "Келесі жылы Испанияға барамын.", en: "Next year I'll go to Spain." },
+            { kk: "Үйге ерте келдім.", en: "I came home early." },
+            { kk: "Досым үйге кеш келді.", en: "My friend came home late." },
+          ],
+          tip: "Don't mix it up with *in*: Сингапур**да** тұрамын (I live **in** Singapore), Сингапур**ға** барамын (I'm going **to** Singapore). **Келесі жылы** = next year, **өткен жылы** = last year.",
+        }),
+        dirDrill("Ертең ", "саябақ", " барамын.", "Tomorrow I'll go to the park."),
+        dirDrill("Келесі жылы ", "Испания", " барамын.", "Next year I'll go to Spain."),
+        dirDrill("Досым ", "үй", " кеш келді.", "My friend came home late."),
+        kk("Келесі апта Қазақстанға барамыз.", "Next week we'll go to Kazakhstan.", ["Last week we went to Kazakhstan.", "Next week we'll be in Kazakhstan.", "Next year we'll go to Kazakhstan."]),
+        en("I came home early.", "Үйге ерте келдім", ["үйде", "кеш"]),
+        spot("Бангкокта барамын.", "I'll go to Bangkok.", "Бангкокқа барамын."),
+        spot("Келесі жылы Германияға барамын.", "Next year I'll go to Germany."),
+        reply("Ертең не істейсің?", "What will you do tomorrow?", "Ертең саябаққа барамын.", ["Кеше саябаққа бардым.", "Саябақта тұрамын ба?"]),
+        typeIt("to Almaty", "Алматыға"),
+        match([
+          ["бару", "to go"],
+          ["келу", "to come"],
+          ["саябақ", "park"],
+          ["жыл", "year"],
+          ["келесі жылы", "next year"],
+        ]),
       ],
     },
   ],
