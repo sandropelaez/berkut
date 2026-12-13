@@ -2,8 +2,10 @@ name: Production smoke test
 
 # Checks that the live site (https://berkutai.com) answers and its API works.
 #
-# When it runs: after each push to main, once a day, and on demand via
-# "Run workflow" in the Actions tab.
+# When it runs: only on demand, via "Run workflow" in the Actions tab.
+# The push and daily triggers are off because each run calls the live site
+# (and, after a push, polls it for up to ~5 minutes), which used up the
+# free plan's allowance. Add them back to re-enable automatic checks.
 #
 # Alerting: you should hear about an outage once, not on every run.
 # - The first failing run (after a pass) opens a "Production smoke test is
@@ -15,12 +17,7 @@ name: Production smoke test
 # Closing the issue by hand re-arms the alert for the next failure.
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-  schedule:
-    # Once a day at 01:00 UTC (09:00 in Singapore).
-    - cron: "0 1 * * *"
 
 permissions:
   contents: read

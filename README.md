@@ -237,9 +237,9 @@ packages are ours to keep current. That runs on its own:
   security advisory lands.
 - **Auto-merge** (the `dependabot-auto-merge` job in
   [`ci.yml`](.github/workflows/ci.yml)) squash-merges those patch and minor PRs
-  once typecheck, tests and build pass. Cloudflare deploys, and the scheduled
-  smoke test checks the live site once a day (it opens an issue and emails
-  once when it starts failing, not on every failed run).
+  once typecheck, tests and build pass, and the host deploys. The production
+  smoke test no longer runs on its own; start it from **Actions → Production
+  smoke test → Run workflow** when you want to check the live site.
 - **Major versions** are left out of Dependabot's weekly run (they usually need
   code changes). A weekly Claude session runs `npm audit`, does the upgrade,
   fixes what breaks and opens a PR for review.
