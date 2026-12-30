@@ -78,7 +78,7 @@ export default function Login() {
 
       <Divider />
 
-      <GoogleButton mode="signin" />
+      <GoogleButton mode="signin" redirectTo={from} />
 
       <div className="text-center text-small mt-5 space-y-2">
         <Link to="/auth/forgot" className="block text-berkut-turquoise-ink hover:underline">
