@@ -96,11 +96,16 @@ jobs:
         with:
           persist-credentials: false
 
+      # The mutable-action-tag rule is left to zizmor, whose policy in
+      # .github/zizmor.yml allows major tags only for GitHub's, Dependabot's
+      # and Anthropic's own actions and requires a commit pin for the rest.
+      # The public anon key is marked nosemgrep where it appears.
       - name: Semgrep
         run: |
           pipx install semgrep
           semgrep scan --metrics=off --error \
-            --config p/default --config p/typescript --config p/react --config p/secrets
+            --config p/default --config p/typescript --config p/react --config p/secrets \
+            --exclude-rule yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
 
       - name: zizmor (GitHub Actions security)
         run: pipx run zizmor --format=github .github/
