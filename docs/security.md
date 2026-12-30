@@ -40,8 +40,8 @@ are at the top of the workflow file.
 
 ## Web
 
-`public/_headers` (Cloudflare) and `vercel.json` (Vercel) send HSTS,
-`nosniff`, a strict referrer policy, and forbid framing. API answers without
+`public/_headers` (Cloudflare) sends HSTS,
+`nosniff`, a strict referrer policy, and forbids framing. API answers without
 an explicit cache rule are `private, no-store`. API errors never include
 database messages.
 

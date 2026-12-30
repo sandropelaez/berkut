@@ -107,10 +107,10 @@ export const useContentStore = create<ContentState>((set, get) => ({
         payload = JSON.parse(text) as CoursePayload;
       } catch {
         // Most common cause: SPA HTML returned instead of JSON
-        // (vercel.json rewrite swallowing /api/*).
+        // (the SPA fallback answering /api/* instead of the Worker).
         throw new Error(
           "API returned HTML instead of JSON — likely a routing/rewrite issue. " +
-            "Check vercel.json and ensure /api/* isn't matched by the SPA rewrite.",
+            "Check wrangler.jsonc and ensure /api/* runs the Worker, not the SPA fallback.",
         );
       }
       if (!payload.units || payload.units.length === 0) {
