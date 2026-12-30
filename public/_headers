@@ -1,5 +1,4 @@
-# Cloudflare Workers static assets read this file (vercel.json has the same
-# headers for Vercel). Keep the two in step.
+# Cloudflare Workers static assets read this file for the site's headers.
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
