@@ -14,7 +14,9 @@
     "content:build": "vite-node scripts/build-beginner-migration.ts",
     "ci": "npm run typecheck && npm run test && npm run build",
     "dev:worker": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "e2e": "playwright test",
+    "test:rls": "bash supabase/tests/run.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
@@ -25,6 +27,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261110.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",

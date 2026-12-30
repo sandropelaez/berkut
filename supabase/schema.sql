@@ -169,6 +169,9 @@ create policy "xp events read self"
 -- Phase 2 (§8.4.2) runs this from a scheduled background worker (BullMQ / Cron).
 -- For MVP, run it manually or via Supabase Scheduled Functions every Sunday 00:00 UTC.
 create or replace function public.reset_weekly_xp() returns void
-language sql security definer as $$
+language sql security definer set search_path = public as $$
   update public.user_profiles set xp_weekly = 0;
 $$;
+-- Only the server (service_role) and the SQL editor may run it; see 017.
+revoke execute on function public.reset_weekly_xp() from public, anon, authenticated;
+grant execute on function public.reset_weekly_xp() to service_role;

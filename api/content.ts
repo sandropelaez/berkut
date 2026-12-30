@@ -21,7 +21,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         .select("code, name_en, name_native, flag_emoji, sort_order")
         .eq("status", "active")
         .order("sort_order");
-      if (error) return res.status(500).json({ error: error.message });
+      if (error) {
+        console.error("content languages error", error);
+        return res.status(500).json({ error: "internal_error" });
+      }
       res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
       return res.status(200).json(data ?? []);
     }
@@ -81,6 +84,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(400).json({ error: "unknown_action", action });
   } catch (e: any) {
     console.error("content handler error", e);
-    return res.status(500).json({ error: "internal_error", detail: e?.message });
+    // Database errors stay in the logs: they can name tables and columns.
+    return res.status(500).json({ error: "internal_error" });
   }
 }

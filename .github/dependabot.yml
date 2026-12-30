@@ -1,19 +1,26 @@
 version: 2
 
-# Weekly bumps, grouped into one PR per ecosystem. Patch and minor bumps merge
-# themselves once CI passes (see the dependabot-auto-merge job in ci.yml).
+# Patch PRs twice a week (Monday and Thursday, 06:00 UTC), grouped into one
+# PR per ecosystem. Patch and minor bumps merge themselves once every CI check
+# passes (see the dependabot-auto-merge job in ci.yml).
 #
 # Major version bumps are ignored here: they usually need code changes, so a
-# weekly Claude session handles them. The ignore rule only applies to routine
-# version updates, so security advisories still get a PR straight away,
-# majors included.
+# Claude session handles them. The ignore rule and the cooldown only apply to
+# routine version updates, so security advisories still get a PR straight
+# away, majors included (needs "Dependabot security updates" on in the repo's
+# Code security settings).
+#
+# Cooldown: a release must be a week old before a routine bump picks it
+# up, so a hijacked package that is pulled within hours never reaches us.
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: cron
+      cronjob: "0 6 * * 1,4"
     open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
@@ -26,8 +33,10 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: cron
+      cronjob: "0 6 * * 1,4"
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

@@ -1,0 +1,11 @@
+# zizmor settings (CI runs `zizmor .github/`).
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # GitHub's own actions and Dependabot's are pinned to a major tag that
+        # Dependabot keeps current; anything else must be pinned to a commit.
+        "actions/*": ref-pin
+        "dependabot/*": ref-pin
+        "anthropics/*": ref-pin
+        "*": hash-pin

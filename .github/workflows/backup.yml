@@ -1,0 +1,109 @@
+name: Nightly database backup
+
+# Dumps Berkut's data from the berkut-prod Supabase project every night,
+# encrypts it with a passphrase, and keeps it as a workflow artifact for 30
+# days. The Supabase free plan keeps no backups of its own, so this is the
+# only copy.
+#
+# What is dumped (read-only; nothing in the database changes):
+# - berkut-public.dump: the public schema (tables, data, policies,
+#   functions), except the shedwig_* tables, which belong to another app that
+#   shares this Supabase project.
+# - berkut-auth.dump: data of auth.users and auth.identities (the accounts
+#   that user_profiles and user_progress point at). The accounts are shared
+#   with that other app, so they are in here too.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+# - SUPABASE_DB_URL: the "Session pooler" connection string from Supabase
+#   (Connect button), with the database password filled in. GitHub's runners
+#   have no IPv6, so the direct db.<ref>.supabase.co address won't work.
+# - BACKUP_PASSPHRASE: a long random passphrase. Keep a copy in your
+#   password manager: without it the backups can't be opened.
+# Until both are set, the run finishes with a warning and stores nothing.
+#
+# Restore: download the artifact, then
+#   gpg --decrypt berkut-backup.tar.gpg | tar -x
+#   pg_restore --no-owner --no-privileges -d "$TARGET_DB_URL" berkut-public.dump
+#   pg_restore --data-only -d "$TARGET_DB_URL" berkut-auth.dump
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 02:17 UTC nightly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backup skipped: set the SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install pg_dump 17 (matches the server)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          PG=/usr/lib/postgresql/17/bin
+          mkdir -p "$RUNNER_TEMP/backup" && cd "$RUNNER_TEMP/backup"
+          # A hibernated free-plan database can take a few tries to wake.
+          for i in 1 2 3 4 5; do
+            "$PG/psql" "$SUPABASE_DB_URL" -Atqc 'select 1' >/dev/null && break
+            echo "database not answering yet (try $i)"; sleep 20
+          done
+          "$PG/pg_dump" "$SUPABASE_DB_URL" -Fc --no-owner --no-privileges \
+            --schema=public --exclude-table='public.shedwig_*' -f berkut-public.dump
+          "$PG/pg_dump" "$SUPABASE_DB_URL" -Fc --data-only \
+            --table=auth.users --table=auth.identities -f berkut-auth.dump
+          # Check both files are readable dumps before keeping them.
+          "$PG/pg_restore" --list berkut-public.dump | grep -q 'TABLE DATA public exercises'
+          "$PG/pg_restore" --list berkut-auth.dump | grep -q 'TABLE DATA auth users'
+          ls -l
+
+      - name: Encrypt
+        if: steps.check.outputs.ready == 'true'
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/backup"
+          tar -cf - berkut-public.dump berkut-auth.dump |
+            gpg --batch --yes --symmetric --cipher-algo AES256 \
+              --passphrase-fd 3 -o berkut-backup.tar.gpg 3<<<"$BACKUP_PASSPHRASE"
+          # Only the encrypted file leaves this machine.
+          rm berkut-public.dump berkut-auth.dump
+          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: berkut-backup-${{ env.date }}
+          path: ${{ runner.temp }}/backup/berkut-backup.tar.gpg
+          retention-days: 30
+          if-no-files-found: error

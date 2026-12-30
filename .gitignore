@@ -16,3 +16,6 @@ vite.config.d.ts
 .idea
 .dev.vars
 .wrangler
+dist-e2e
+test-results
+playwright-report

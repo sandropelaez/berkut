@@ -6,12 +6,22 @@ on:
   pull_request:
     branches: [main]
 
+# Every job reads the code and nothing more, unless it says otherwise.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -30,17 +40,84 @@ jobs:
       - name: Build (catches Vite + TS errors that typecheck misses)
         run: npm run build
 
-  # Merges Dependabot's patch and minor bumps once the job above has passed.
-  # Majors, and updates whose type Dependabot can't tell (e.g. lockfile-only
-  # transitive fixes), stay open for a person. Merges directly rather than
-  # with --auto: `needs` already gates on green CI, and this way the repo
-  # doesn't need the "Allow auto-merge" setting.
+  # Builds the database from schema.sql + every migration on a throwaway
+  # Postgres and checks the row-level security rules (supabase/tests/).
+  rls-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Database access-control tests
+        run: supabase/tests/run.sh
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+  # The production build in a real browser, with the API answered from
+  # fixtures (tests/e2e/).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run e2e -- --trace off
+
+  # Static analysis of the code (Semgrep) and of these workflows (zizmor).
+  security-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Semgrep
+        run: |
+          pipx install semgrep
+          semgrep scan --metrics=off --error \
+            --config p/default --config p/typescript --config p/react --config p/secrets
+
+      - name: zizmor (GitHub Actions security)
+        run: pipx run zizmor --format=github .github/
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Merges Dependabot's patch and minor bumps once every check above has
+  # passed. Majors, and updates whose type Dependabot can't tell (e.g.
+  # lockfile-only transitive fixes), stay open for a person. Merges directly
+  # rather than with --auto: `needs` already gates on green CI, and this way
+  # the repo doesn't need the "Allow auto-merge" setting.
   dependabot-auto-merge:
-    needs: build-and-test
+    needs: [build-and-test, rls-tests, e2e, security-scan]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.actor == 'dependabot[bot]'
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -132,6 +132,9 @@ export async function handleApi(request: Request, env: Env, ctx: Ctx): Promise<R
     return Response.json({ error: "internal_error" }, { status: 500 });
   }
   const response = res.toResponse();
+  response.headers.set("x-content-type-options", "nosniff");
+  // Answers about a signed-in user must not sit in any shared cache.
+  if (!response.headers.has("cache-control")) response.headers.set("cache-control", "private, no-store");
 
   if (cache && response.status === 200 && /s-maxage=\d+/.test(response.headers.get("cache-control") ?? "")) {
     ctx.waitUntil(cache.put(request, response.clone()));
