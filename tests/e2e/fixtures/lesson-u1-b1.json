@@ -1,0 +1,702 @@
+{
+    "lesson": {
+        "id": "u1-b1",
+        "unit_id": "u1",
+        "order": 110,
+        "title_native": "\u0421\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u0437 \u0431\u0435!",
+        "title_en": "Saying hello",
+        "status": "active",
+        "created_at": "2026-12-30T03:02:44.57133+00:00",
+        "updated_at": "2026-12-30T03:02:44.57133+00:00"
+    },
+    "exercises": [
+        {
+            "id": "u1-b1-e1",
+            "lesson_id": "u1-b1",
+            "order": 1,
+            "type": "TEACH",
+            "prompt": {
+                "tip": "Not sure which one? Use the polite **\u0421\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u0437 \u0431\u0435**. It's never rude.",
+                "body": [
+                    "Kazakh has two ways to say *you*: **\u0441\u0456\u0437** (polite) and **\u0441\u0435\u043d** (friendly). Greetings follow the same split."
+                ],
+                "type": "TEACH",
+                "title": "Hello in Kazakh",
+                "examples": [
+                    {
+                        "en": "Hello! \u2014 polite: elders, strangers, work",
+                        "kk": "\u0421\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u0437 \u0431\u0435!"
+                    },
+                    {
+                        "en": "Hello! \u2014 friendly: friends, family",
+                        "kk": "\u0421\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u04a3 \u0431\u0435!"
+                    },
+                    {
+                        "en": "Hi! \u2014 casual",
+                        "kk": "\u0421\u04d9\u043b\u0435\u043c!"
+                    }
+                ]
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e2",
+            "lesson_id": "u1-b1",
+            "order": 2,
+            "type": "TRANSLATE_KK_EN",
+            "prompt": {
+                "type": "TRANSLATE_KK_EN",
+                "options": [
+                    "Bye!",
+                    "Thank you!",
+                    "Hi!",
+                    "Yes!"
+                ],
+                "promptKk": "\u0421\u04d9\u043b\u0435\u043c!",
+                "correctAns": "Hi!"
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e3",
+            "lesson_id": "u1-b1",
+            "order": 3,
+            "type": "TYPE_ANSWER",
+            "prompt": {
+                "type": "TYPE_ANSWER",
+                "promptEn": "Hi!",
+                "correctAns": "\u0421\u04d9\u043b\u0435\u043c!"
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e4",
+            "lesson_id": "u1-b1",
+            "order": 4,
+            "type": "MULTIPLE_CHOICE",
+            "prompt": {
+                "type": "MULTIPLE_CHOICE",
+                "options": [
+                    "Your teacher or an older person",
+                    "Only your little brother",
+                    "Nobody \u2014 it's rude",
+                    "Only your cat"
+                ],
+                "promptKk": "\u0421\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u0437 \u0431\u0435!",
+                "correctAns": "Your teacher or an older person",
+                "questionEn": "Who would you greet with this?"
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e5",
+            "lesson_id": "u1-b1",
+            "order": 5,
+            "type": "MULTIPLE_CHOICE",
+            "prompt": {
+                "type": "MULTIPLE_CHOICE",
+                "options": [
+                    "friendly (to a friend)",
+                    "polite (to an elder)",
+                    "a thank-you",
+                    "a goodbye"
+                ],
+                "promptKk": "\u0421\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u04a3 \u0431\u0435!",
+                "correctAns": "friendly (to a friend)",
+                "questionEn": "This greeting is\u2026"
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e6",
+            "lesson_id": "u1-b1",
+            "order": 6,
+            "type": "TEACH",
+            "prompt": {
+                "tip": "**\u041a\u04af\u043d** also means *sun* and *day*.",
+                "body": [
+                    "**\u049a\u0430\u0439\u044b\u0440\u043b\u044b** means *good / blessed*. Add a time of day after it:"
+                ],
+                "type": "TEACH",
+                "table": {
+                    "rows": [
+                        [
+                            "\u0442\u0430\u04a3",
+                            "morning"
+                        ],
+                        [
+                            "\u043a\u04af\u043d",
+                            "day / afternoon"
+                        ],
+                        [
+                            "\u043a\u0435\u0448",
+                            "evening"
+                        ],
+                        [
+                            "\u0442\u04af\u043d",
+                            "night"
+                        ]
+                    ],
+                    "headers": [
+                        "Kazakh",
+                        "Meaning"
+                    ]
+                },
+                "title": "Good morning, good evening",
+                "examples": [
+                    {
+                        "en": "Good morning!",
+                        "kk": "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u0430\u04a3!"
+                    },
+                    {
+                        "en": "Good afternoon!",
+                        "kk": "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u043a\u04af\u043d!"
+                    },
+                    {
+                        "en": "Good evening!",
+                        "kk": "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u043a\u0435\u0448!"
+                    }
+                ]
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e7",
+            "lesson_id": "u1-b1",
+            "order": 7,
+            "type": "TRANSLATE_KK_EN",
+            "prompt": {
+                "type": "TRANSLATE_KK_EN",
+                "options": [
+                    "Good morning!",
+                    "Good evening!",
+                    "Thank you!",
+                    "Good night!"
+                ],
+                "promptKk": "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u0430\u04a3!",
+                "correctAns": "Good morning!"
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e8",
+            "lesson_id": "u1-b1",
+            "order": 8,
+            "type": "TRANSLATE_KK_EN",
+            "prompt": {
+                "type": "TRANSLATE_KK_EN",
+                "options": [
+                    "See you!",
+                    "Good morning!",
+                    "Good afternoon!",
+                    "Good evening!"
+                ],
+                "promptKk": "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u043a\u0435\u0448!",
+                "correctAns": "Good evening!"
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e9",
+            "lesson_id": "u1-b1",
+            "order": 9,
+            "type": "MATCH_PAIRS",
+            "prompt": {
+                "type": "MATCH_PAIRS",
+                "pairs": [
+                    {
+                        "kazakh": "\u0442\u0430\u04a3",
+                        "english": "morning"
+                    },
+                    {
+                        "kazakh": "\u043a\u04af\u043d",
+                        "english": "day"
+                    },
+                    {
+                        "kazakh": "\u043a\u0435\u0448",
+                        "english": "evening"
+                    },
+                    {
+                        "kazakh": "\u0442\u04af\u043d",
+                        "english": "night"
+                    },
+                    {
+                        "kazakh": "\u0441\u04d9\u043b\u0435\u043c",
+                        "english": "hi"
+                    }
+                ]
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e10",
+            "lesson_id": "u1-b1",
+            "order": 10,
+            "type": "FILL_BLANK",
+            "prompt": {
+                "type": "FILL_BLANK",
+                "hintEn": "Good morning!",
+                "options": [
+                    "\u0442\u04af\u043d",
+                    "\u043a\u0435\u0448",
+                    "\u0442\u0430\u04a3"
+                ],
+                "correctAns": "\u0442\u0430\u04a3",
+                "sentenceKkParts": [
+                    "\u049a\u0430\u0439\u044b\u0440\u043b\u044b ",
+                    "!"
+                ]
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e11",
+            "lesson_id": "u1-b1",
+            "order": 11,
+            "type": "TRANSLATE_EN_KK",
+            "prompt": {
+                "type": "TRANSLATE_EN_KK",
+                "tiles": [
+                    "\u049a\u0430\u0439\u044b\u0440\u043b\u044b",
+                    "\u043a\u04af\u043d",
+                    "\u0442\u0430\u04a3",
+                    "\u0441\u04d9\u043b\u0435\u043c"
+                ],
+                "promptEn": "Good afternoon!",
+                "correctAns": [
+                    "\u049a\u0430\u0439\u044b\u0440\u043b\u044b",
+                    "\u043a\u04af\u043d"
+                ]
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        },
+        {
+            "id": "u1-b1-e12",
+            "lesson_id": "u1-b1",
+            "order": 12,
+            "type": "CHOOSE_REPLY",
+            "prompt": {
+                "type": "CHOOSE_REPLY",
+                "lineEn": "Good morning!",
+                "lineKk": "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u0430\u04a3!",
+                "options": [
+                    "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u04af\u043d!",
+                    "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u0430\u04a3!",
+                    "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u043a\u0435\u0448!"
+                ],
+                "correctAns": "\u049a\u0430\u0439\u044b\u0440\u043b\u044b \u0442\u0430\u04a3!"
+            },
+            "audio_url": null,
+            "hints": null,
+            "status": "active",
+            "created_at": "2026-12-30T03:02:44.576093+00:00",
+            "updated_at": "2026-12-30T03:02:44.576093+00:00",
+            "confidence": "high",
+            "needs_review": false,
+            "report_count": 0
+        }
+    ],
+    "vocab": [
+        {
+            "id": "vb-u1-apta",
+            "unit_id": "u1",
+            "native": "\u0430\u043f\u0442\u0430",
+            "english": "week",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-atym",
+            "unit_id": "u1",
+            "native": "\u043c\u0435\u043d\u0456\u04a3 \u0430\u0442\u044b\u043c",
+            "english": "my name is",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-iya",
+            "unit_id": "u1",
+            "native": "\u0438\u04d9",
+            "english": "yes",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-kesh",
+            "unit_id": "u1",
+            "native": "\u043a\u0435\u0448",
+            "english": "evening",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-kim",
+            "unit_id": "u1",
+            "native": "\u043a\u0456\u043c",
+            "english": "who",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-koriskenshe",
+            "unit_id": "u1",
+            "native": "\u043a\u04e9\u0440\u0456\u0441\u043a\u0435\u043d\u0448\u0435",
+            "english": "see you",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-kun",
+            "unit_id": "u1",
+            "native": "\u043a\u04af\u043d",
+            "english": "day / sun",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-men-de",
+            "unit_id": "u1",
+            "native": "\u043c\u0435\u043d \u0434\u0435",
+            "english": "me too",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-qalay",
+            "unit_id": "u1",
+            "native": "\u049b\u0430\u043b\u0430\u0439",
+            "english": "how",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-qalaysyn",
+            "unit_id": "u1",
+            "native": "\u049b\u0430\u043b\u0430\u0439\u0441\u044b\u04a3",
+            "english": "how are you? (friendly)",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-qalaysyz",
+            "unit_id": "u1",
+            "native": "\u049b\u0430\u043b\u0430\u0439\u0441\u044b\u0437",
+            "english": "how are you? (polite)",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-qayyrly",
+            "unit_id": "u1",
+            "native": "\u049b\u0430\u0439\u044b\u0440\u043b\u044b",
+            "english": "good / blessed",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-qosh",
+            "unit_id": "u1",
+            "native": "\u049b\u043e\u0448 \u043a\u0435\u043b\u0434\u0456\u04a3\u0456\u0437",
+            "english": "welcome",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-qyanyshty",
+            "unit_id": "u1",
+            "native": "\u049b\u0443\u0430\u043d\u044b\u0448\u0442\u044b",
+            "english": "happy",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-rakhmet",
+            "unit_id": "u1",
+            "native": "\u0440\u0430\u049b\u043c\u0435\u0442",
+            "english": "thank you",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-salem",
+            "unit_id": "u1",
+            "native": "\u0441\u04d9\u043b\u0435\u043c",
+            "english": "hi",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-salemetsin",
+            "unit_id": "u1",
+            "native": "\u0441\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u04a3 \u0431\u0435",
+            "english": "hello (friendly)",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-salemetsiz",
+            "unit_id": "u1",
+            "native": "\u0441\u04d9\u043b\u0435\u043c\u0435\u0442\u0441\u0456\u0437 \u0431\u0435",
+            "english": "hello (polite)",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-sau-bol",
+            "unit_id": "u1",
+            "native": "\u0441\u0430\u0443 \u0431\u043e\u043b",
+            "english": "bye (friendly)",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-sau-bolynyz",
+            "unit_id": "u1",
+            "native": "\u0441\u0430\u0443 \u0431\u043e\u043b\u044b\u04a3\u044b\u0437",
+            "english": "goodbye (polite)",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-she",
+            "unit_id": "u1",
+            "native": "\u0441\u0456\u0437 \u0448\u0435?",
+            "english": "and you? (polite)",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-tan",
+            "unit_id": "u1",
+            "native": "\u0442\u0430\u04a3",
+            "english": "morning / dawn",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-tanysqanyma",
+            "unit_id": "u1",
+            "native": "\u0442\u0430\u043d\u044b\u0441\u049b\u0430\u043d\u044b\u043c\u0430 \u049b\u0443\u0430\u043d\u044b\u0448\u0442\u044b\u043c\u044b\u043d",
+            "english": "nice to meet you",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-tun",
+            "unit_id": "u1",
+            "native": "\u0442\u04af\u043d",
+            "english": "night",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-zhaqsy",
+            "unit_id": "u1",
+            "native": "\u0436\u0430\u049b\u0441\u044b",
+            "english": "good",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-zhaqsymyn",
+            "unit_id": "u1",
+            "native": "\u0436\u0430\u049b\u0441\u044b\u043c\u044b\u043d",
+            "english": "I'm good",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        },
+        {
+            "id": "vb-u1-zhoq",
+            "unit_id": "u1",
+            "native": "\u0436\u043e\u049b",
+            "english": "no",
+            "audio_url": null,
+            "morphemes": null,
+            "example_native": null,
+            "example_en": null,
+            "created_at": "2026-12-30T03:02:44.572222+00:00",
+            "updated_at": "2026-12-30T03:02:44.572222+00:00"
+        }
+    ]
+}

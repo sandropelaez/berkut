@@ -35,6 +35,9 @@ describe("worker", () => {
     );
     expect(res.status).toBe(201);
     expect(res.headers.get("x-test")).toBe("1");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    // Per-user answers never go into a shared cache.
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
     expect(await res.json()).toEqual({ method: "POST", query: { a: "1", b: ["2", "3"] }, body: { x: 1 }, auth: "Bearer t" });
   });
 
