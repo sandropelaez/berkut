@@ -11,6 +11,8 @@ import Practice from "@/pages/Practice";
 import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
 import Welcome from "@/pages/Welcome";
+import Privacy from "@/pages/legal/Privacy";
+import Terms from "@/pages/legal/Terms";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import AuthCallback from "@/pages/auth/Callback";
@@ -61,6 +63,8 @@ export default function App() {
       <Route element={<Layout />}>
         {/* Public — pre-auth */}
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/auth/login" element={<RedirectIfAuthed><Login /></RedirectIfAuthed>} />
         <Route path="/auth/register" element={<RedirectIfAuthed><Register /></RedirectIfAuthed>} />
         <Route path="/auth/forgot" element={<RedirectIfAuthed><ForgotPassword /></RedirectIfAuthed>} />

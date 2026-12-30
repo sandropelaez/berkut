@@ -116,13 +116,13 @@ export default function Register() {
           />
           <span>
             I agree to the{" "}
-            <a href="https://berkutai.com/terms" className="text-berkut-turquoise-ink hover:underline">
+            <Link to="/terms" className="text-berkut-turquoise-ink hover:underline">
               Terms
-            </a>{" "}
+            </Link>{" "}
             and{" "}
-            <a href="https://berkutai.com/privacy" className="text-berkut-turquoise-ink hover:underline">
+            <Link to="/privacy" className="text-berkut-turquoise-ink hover:underline">
               Privacy Policy
-            </a>
+            </Link>
           </span>
         </label>
 
