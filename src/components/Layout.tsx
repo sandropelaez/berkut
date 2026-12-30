@@ -14,7 +14,9 @@ export default function Layout() {
   const hideChrome =
     pathname.startsWith("/lesson/") ||
     pathname.startsWith("/auth/") ||
-    pathname === "/welcome";
+    pathname === "/welcome" ||
+    pathname === "/privacy" ||
+    pathname === "/terms";
 
   const streak = useStore((s) => s.streakCount);
   const { role } = useAuth();

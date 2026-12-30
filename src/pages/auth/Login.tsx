@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { LegalLinks } from "@/pages/legal/LegalPage";
 import { getSupabase, isSupabaseConfigured } from "@/core/supabase";
 import GoogleButton from "@/components/GoogleButton";
 import { useStore } from "@/store/useStore";
@@ -112,6 +113,7 @@ export function AuthShell({
           <h1 className="text-title-md mb-6 text-center">{title}</h1>
           {children}
         </div>
+        <LegalLinks className="mt-6" />
       </div>
     </div>
   );

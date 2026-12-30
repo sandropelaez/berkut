@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import ScriptText from "@/components/ScriptText";
 import { Logo, Tag } from "@/components/ui";
+import { LegalLinks } from "@/pages/legal/LegalPage";
 
 export default function Welcome() {
   return (
@@ -37,6 +38,7 @@ export default function Welcome() {
             I already have an account
           </Link>
         </div>
+        <LegalLinks className="mt-6" />
       </div>
     </div>
   );
