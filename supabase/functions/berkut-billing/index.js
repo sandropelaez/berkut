@@ -15,7 +15,7 @@
 // founding price until it's set to "no"), founding_until (optional ISO end date),
 // sales_open ("yes" opens checkout to everyone; until then only Berkut admins can check out),
 // test_buyers (comma-separated emails who may also check out, test key only).
-import { CLOSED_MESSAGE, CURRENCY, SETUP_VERSION, STATEMENT_DESCRIPTOR, PLANS, SUPPORT, WEBHOOK_EVENTS, checkoutParams, corsHeaders, endpointUpToDate, foundingOpen, keyFingerprint, parseCheckout, plansFingerprint, priceMatches, salesOpen, supportPriceMatches, testBuyer } from "../_shared/billing.js";
+import { CLOSED_MESSAGE, CURRENCY, SETUP_VERSION, STATEMENT_DESCRIPTOR, PLANS, SUPPORT, TAX_CODE, WEBHOOK_EVENTS, checkoutParams, corsHeaders, endpointUpToDate, foundingOpen, keyFingerprint, parseCheckout, plansFingerprint, priceMatches, salesOpen, supportPriceMatches, testBuyer } from "../_shared/billing.js";
 import { HttpError, currentUser, env, json, rpc, setting, stripe, stripeKey } from "../_shared/server.js";
 
 Deno.serve(async req => {
@@ -90,11 +90,24 @@ async function ensureSetup(site) {
 async function setup(site) {
   const done = [];
 
+  // Products made before the tax code was needed get it now (Managed Payments refuses
+  // a checkout without one). Only Berkut's own products, found by our lookup keys.
+  async function ensureTaxCode(price, label) {
+    const product = price?.product;
+    const id = typeof product === "string" ? product : product?.id;
+    if (!id) return;
+    const current = typeof product === "string" ? (await stripe(`products/${id}`)) : product;
+    if (current?.metadata?.app !== "berkut" || current?.tax_code === TAX_CODE) return;
+    await stripe(`products/${id}`, { method: "POST", params: { tax_code: TAX_CODE } });
+    done.push(`${label}: tax code set`);
+  }
+
   // 1. Plan prices, found again later by their lookup keys. A price whose amount no
   //    longer matches PLANS is replaced: the new price takes over the lookup key.
   for (const p of Object.values(PLANS)) {
     const found = await stripe("prices", { params: { "lookup_keys[]": p.lookupKey } });
     const current = found.data?.[0];
+    if (current) await ensureTaxCode(current, `product of ${p.lookupKey}`);
     if (priceMatches(current, p)) { done.push(`price ${p.lookupKey}: already there`); continue; }
     const meta = { app: "berkut", berkut_plan: p.plan };
     await stripe("prices", {
@@ -103,7 +116,7 @@ async function setup(site) {
         currency: CURRENCY, unit_amount: p.amount, recurring: { interval: p.interval },
         lookup_key: p.lookupKey, ...(current ? { transfer_lookup_key: "true" } : {}),
         ...(current?.product ? { product: typeof current.product === "string" ? current.product : current.product.id }
-          : { product_data: { name: p.name, statement_descriptor: STATEMENT_DESCRIPTOR, metadata: meta } }),
+          : { product_data: { name: p.name, statement_descriptor: STATEMENT_DESCRIPTOR, tax_code: TAX_CODE, metadata: meta } }),
         metadata: meta,
       },
     });
@@ -114,6 +127,7 @@ async function setup(site) {
   {
     const found = await stripe("prices", { params: { "lookup_keys[]": SUPPORT.lookupKey } });
     const current = found.data?.[0];
+    if (current) await ensureTaxCode(current, `product of ${SUPPORT.lookupKey}`);
     if (supportPriceMatches(current)) done.push(`price ${SUPPORT.lookupKey}: already there`);
     else {
       const meta = { app: "berkut", berkut_kind: "support" };
@@ -124,7 +138,7 @@ async function setup(site) {
           custom_unit_amount: { enabled: "true", minimum: SUPPORT.minimum, preset: SUPPORT.preset, maximum: SUPPORT.maximum },
           lookup_key: SUPPORT.lookupKey, ...(current ? { transfer_lookup_key: "true" } : {}),
           ...(current?.product ? { product: typeof current.product === "string" ? current.product : current.product.id }
-            : { product_data: { name: SUPPORT.name, statement_descriptor: STATEMENT_DESCRIPTOR, metadata: meta } }),
+            : { product_data: { name: SUPPORT.name, statement_descriptor: STATEMENT_DESCRIPTOR, tax_code: TAX_CODE, metadata: meta } }),
           metadata: meta,
         },
       });

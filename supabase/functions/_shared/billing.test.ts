@@ -165,3 +165,11 @@ describe("support bounds", () => {
     expect(SUPPORT_INFO).toEqual({ minimum: SUPPORT.minimum, preset: SUPPORT.preset, maximum: SUPPORT.maximum });
   });
 });
+
+describe("Managed Payments", () => {
+  it("gives Berkut's products an eligible tax code, and re-runs setup to add it", async () => {
+    const { TAX_CODE, SETUP_VERSION } = await import("./billing.js");
+    expect(TAX_CODE).toMatch(/^txcd_\d{8}$/);
+    expect(SETUP_VERSION).toBeGreaterThanOrEqual(2);
+  });
+});
