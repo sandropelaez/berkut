@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore } from "@/store/useStore";
 import { isSupabaseConfigured, getSupabase } from "@/core/supabase";
 import { flushProgress, stopProgressSync } from "@/core/progressSync";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button, ChoiceTile, Field } from "@/components/ui";
 
 export default function Settings() {
@@ -47,10 +47,16 @@ export default function Settings() {
       const { data } = await sb.auth.getSession();
       const accessToken = data.session?.access_token;
       try {
-        await fetch("/api/users/me", {
+        const res = await fetch("/api/users/me", {
           method: "DELETE",
           headers: { Authorization: `Bearer ${accessToken ?? ""}` },
         });
+        if (res.status === 409) {
+          // A Berkut Plus plan that still renews has to be cancelled first, or Stripe keeps charging.
+          alert("Please cancel your Berkut Plus plan first (Plans, then Manage or cancel). Then you can delete your account.");
+          navigate("/plans");
+          return;
+        }
       } catch {
         // best-effort; localStorage will still be wiped
       }
@@ -104,6 +110,16 @@ export default function Settings() {
           label="Dark mode"
         />
       </section>
+
+      {isSupabaseConfigured() && (
+        <section className="card space-y-3">
+          <h2 className="text-title-sm">Berkut Plus</h2>
+          <p className="text-small text-berkut-ink-muted">Your plan, prices, and where to manage or cancel.</p>
+          <Link to="/plans" className="btn-secondary btn-block">
+            Plans
+          </Link>
+        </section>
+      )}
 
       <section className="card space-y-3">
         <h2 className="text-title-sm mb-4">Account</h2>

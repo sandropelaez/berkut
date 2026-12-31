@@ -5,15 +5,24 @@ import { useStore } from "@/store/useStore";
 import ScriptText from "@/components/ScriptText";
 import { Icon, Loader, Tag } from "@/components/ui";
 import type { Unit, UserProgress } from "@/core/types";
+import { planActive, useMyPlan } from "@/core/billing";
+import { useAuth } from "@/core/useAuth";
 
-type NodeState = "current" | "open" | "done" | "perfect" | "locked";
+// "plus": the lesson needs Berkut Plus (paywall on, not a free unit, no plan).
+type NodeState = "current" | "open" | "done" | "perfect" | "locked" | "plus";
 
 export default function Home() {
   const progress = useStore((s) => s.progress);
   const status = useContentStore((s) => s.status);
   const units = useContentStore((s) => s.units);
   const loadCourse = useContentStore((s) => s.loadCourse);
+  const paywall = useContentStore((s) => s.paywall);
+  const { plan } = useMyPlan();
+  const { role } = useAuth();
   const navigate = useNavigate();
+  // The server decides (berkut_lesson_access); this only draws the locks.
+  const hasPlus = planActive(plan) || role !== "user";
+  const needsPlan = (unit: Unit) => paywall.on && !hasPlus && !paywall.free_units.includes(`u${unit.id}`);
 
   useEffect(() => {
     if (status === "idle") loadCourse("kk");
@@ -91,7 +100,8 @@ export default function Home() {
                 tags={[unit.cefrLevel]}
                 progress={progress}
                 currentId={alphabetCurrent}
-                onOpen={(id) => navigate(`/lesson/${id}`)}
+                needsPlan={needsPlan(unit)}
+                onOpen={(id) => navigate(needsPlan(unit) ? "/plans" : `/lesson/${id}`)}
               />
             ))}
           </div>
@@ -106,7 +116,8 @@ export default function Home() {
             tags={[`Unit ${unit.id}`, unit.cefrLevel]}
             progress={progress}
             currentId={pathCurrent}
-            onOpen={(id) => navigate(`/lesson/${id}`)}
+            needsPlan={needsPlan(unit)}
+            onOpen={(id) => navigate(needsPlan(unit) ? "/plans" : `/lesson/${id}`)}
           />
         ))}
       </div>
@@ -134,12 +145,14 @@ function UnitCard({
   tags,
   progress,
   currentId,
+  needsPlan = false,
   onOpen,
 }: {
   unit: Unit;
   tags: string[];
   progress: Progress;
   currentId: string | null;
+  needsPlan?: boolean;
   onOpen: (lessonId: string) => void;
 }) {
   const total = unit.lessons.length;
@@ -151,6 +164,7 @@ function UnitCard({
           {tags.map((t) => (
             <Tag key={t}>{t}</Tag>
           ))}
+          {needsPlan && <Tag>Berkut Plus</Tag>}
           {total > 0 && (
             <span className="ml-auto text-small font-semibold tabular-nums text-berkut-ink-muted">
               {done}/{total}
@@ -176,7 +190,9 @@ function UnitCard({
               ? p.perfectRun
                 ? "perfect"
                 : "done"
-              : lesson.id === currentId
+              : needsPlan
+                ? "plus"
+                : lesson.id === currentId
                 ? "current"
                 : prevDone
                   ? "open"
@@ -212,6 +228,7 @@ const DISC: Record<NodeState, string> = {
   done: "bg-berkut-success-soft text-berkut-success",
   perfect: "bg-berkut-sun text-berkut-on-sun shadow-[0_0_0_5px_rgb(var(--bk-sun-soft))]",
   locked: "bg-berkut-surface text-berkut-ink-muted",
+  plus: "bg-berkut-surface text-berkut-ink-muted",
 };
 
 function LessonNode({
@@ -240,8 +257,8 @@ function LessonNode({
           <Icon name="check" title="Done" />
         ) : state === "perfect" ? (
           <Icon name="star" title="Perfect" />
-        ) : locked ? (
-          <Icon name="lock" title="Locked" />
+        ) : locked || state === "plus" ? (
+          <Icon name="lock" title={locked ? "Locked" : "Needs Berkut Plus"} />
         ) : (
           index
         )}
@@ -252,6 +269,9 @@ function LessonNode({
       </span>
       {state === "current" && (
         <span className="ml-auto text-small font-semibold text-berkut-turquoise-ink">Start</span>
+      )}
+      {state === "plus" && (
+        <span className="ml-auto text-small font-semibold text-berkut-turquoise-ink">Plus</span>
       )}
       {state === "perfect" && (
         <span className="ml-auto text-small font-semibold text-berkut-sun-ink">Perfect</span>

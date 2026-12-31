@@ -50,6 +50,10 @@ export default function LessonPlayer() {
     let cancelled = false;
     loadLesson(id).then((l) => {
       if (cancelled) return;
+      if (l === "locked") {
+        navigate("/plans", { replace: true });
+        return;
+      }
       if (!l) {
         setLoadError(true);
         return;
@@ -61,7 +65,7 @@ export default function LessonPlayer() {
     return () => {
       cancelled = true;
     };
-  }, [id, loadLesson, ensureSrs]);
+  }, [id, loadLesson, ensureSrs, navigate]);
 
   const itemKey = queue[idx]?.key;
 

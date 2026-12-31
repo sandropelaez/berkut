@@ -64,6 +64,43 @@ user you've promoted). The link also appears in the sidebar.
 `supabase/migrations/002_admin_and_content.sql`, change the email in the
 bootstrap `UPDATE`, re-run the migration.
 
+## Berkut Plus (subscriptions)
+
+Built the same way as Shedwig Holmes' family plans (repo `shedwig-holmes-app`), which share this Supabase
+project and the "Berkutai" Stripe account. Everything is Berkut's own: `berkut_` tables and functions, the
+`berkut-billing` and `berkut-stripe-webhook` Edge Functions, Stripe prices under `berkut_plus_*` lookup keys,
+a webhook and a customer-portal configuration tagged `app=berkut`. Nothing touches Shedwig's.
+
+- **Prices** live in `supabase/functions/_shared/billing.js` (`PLANS`, US cents) and are shown from
+  `src/core/plans.ts`; a unit test fails if the two differ. Changing an amount makes a new Stripe price on the
+  next checkout and moves the lookup key to it; people already on a plan keep the price they joined at.
+- **Paywall** (`018_subscriptions.sql`): off until launch. With `paywall = on` in `berkut_billing_settings`,
+  lessons in `free_units` (default `u0,u1`: the alphabet and Unit 1) stay open and the rest need a plan.
+  `berkut_lesson_access()` decides, both for `/api/content?action=lesson` (402 `plan_required`, never cached)
+  and for row-level security on `exercises`. Admins and editors always get in. A `comp` plan is a free plan
+  granted by hand (`select public.berkut_apply_subscription(<user id>, 'comp', 'active', null, false, null, null)`
+  as the database owner); Stripe never overwrites it.
+- **Launch switches** (rows in `berkut_billing_settings`): `sales_open` (`yes` lets everyone check out; until
+  then only Berkut admins, and `test_buyers` emails on a test key), `paywall`, `free_units`, `founding_open`
+  (`yes` by default: the founding price shows and sells until it's set to `no`; there is no fixed end),
+  optional `founding_until` (an ISO end date), `site_url`.
+- **Support Berkut**: a one-time payment of an amount the learner picks on Stripe's page (US$2 to US$500,
+  suggested US$5), under the same launch lock. It unlocks nothing; the webhook records it in
+  `berkut_support_payments`.
+- **Stripe key**: the Edge Function secret `BERKUT_STRIPE_SECRET_KEY`, or else the shared `STRIPE_SECRET_KEY`.
+  Only `sk_test_` keys work until the secret `BERKUT_LIVE=yes`. The first checkout or portal visit with a new
+  key (or new prices) creates the prices, Berkut's webhook (its signing secret goes into
+  `berkut_billing_settings`) and the portal settings.
+- **App**: `/plans` (plans, "Coming soon" before launch, Manage or cancel through Stripe's portal); Home shows
+  a lock and a Berkut Plus tag on paid units. Deleting an account is refused while a plan still renews.
+- **Deploy the functions** with JWT verification off (they check the learner's token or Stripe's signature):
+  `supabase functions deploy berkut-billing --no-verify-jwt` and the same for `berkut-stripe-webhook`.
+
+### Launch checklist
+
+Pick prices, live Stripe key as `BERKUT_STRIPE_SECRET_KEY` and `BERKUT_LIVE=yes`, updated terms and privacy
+pages, then `sales_open = yes` and `paywall = on`.
+
 ## What's included
 
 - **Skill tree** with a 7-unit A1.1 course for complete beginners

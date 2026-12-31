@@ -10,6 +10,7 @@ import LessonComplete from "@/pages/LessonComplete";
 import Practice from "@/pages/Practice";
 import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
+import Plans from "@/pages/Plans";
 import Welcome from "@/pages/Welcome";
 import Privacy from "@/pages/legal/Privacy";
 import Terms from "@/pages/legal/Terms";
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="/practice" element={<RequireAuth><Practice /></RequireAuth>} />
         <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
         <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
+        <Route path="/plans" element={<RequireAuth><Plans /></RequireAuth>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
