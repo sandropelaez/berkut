@@ -21,6 +21,10 @@ export const SUPPORT = {
   lookupKey: "berkut_support_once", name: "Support Berkut (one-time)",
   minimum: 200, preset: 500, maximum: 50000,
 };
+// Stripe's Managed Payments (on by default on the shared Berkutai account) sells as the
+// merchant of record and refuses a checkout whose product has no eligible tax code.
+// "Training Services - Self-study Web-based" fits a self-paced language course in the browser.
+export const TAX_CODE = "txcd_20060058";
 // What learners see on their card statement for plan payments. 5-22 characters.
 export const STATEMENT_DESCRIPTOR = "BERKUT";
 export const WEBHOOK_EVENTS = [
@@ -224,7 +228,7 @@ export function endpointUpToDate(e) {
 
 // Bump when setup() learns something new (events, portal), so it runs once more
 // for the key already in use. Setup is safe to repeat.
-export const SETUP_VERSION = 1;
+export const SETUP_VERSION = 2; // 2: tax code on every Berkut product
 
 // Which subscription an event is about, if any.
 export function subscriptionIdOf(event) {
