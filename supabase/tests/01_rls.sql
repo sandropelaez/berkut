@@ -165,3 +165,65 @@ set local role service_role;
 select public.reset_weekly_xp();
 select rls_test.ok(true, 'service_role can call reset_weekly_xp');
 rollback;
+
+-- ─── Plans and the paywall (018_subscriptions.sql) ──────────────────────
+-- Paywall off (the default): every active exercise is open, as before.
+begin;
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+select rls_test.ok((select count(*) from public.exercises where id = 'rt-e1') = 1, 'paywall off: anon reads active exercises');
+select rls_test.ok(rls_test.refused('select count(*) from public.berkut_subscriptions'), 'anon cannot read plans');
+select rls_test.ok(rls_test.refused('select count(*) from public.berkut_billing_settings'), 'anon cannot read billing settings');
+select rls_test.ok(rls_test.refused('select count(*) from public.berkut_stripe_events'), 'anon cannot read stripe events');
+select rls_test.ok(rls_test.refused($$select public.berkut_apply_subscription('00000000-0000-0000-0000-00000000000a', 'yearly', 'active', null, false, null, null)$$),
+  'anon cannot write a plan');
+select rls_test.ok(rls_test.refused($$select public.berkut_lesson_access('rt-live-l1', '00000000-0000-0000-0000-00000000000a')$$),
+  'anon cannot ask about someone else''s access');
+select rls_test.ok((select (public.berkut_paywall()->>'on')::boolean) = false, 'anon can read the paywall switch');
+rollback;
+
+-- Paywall on, rt-live not a free unit, alice has a plan, bob has none.
+begin;
+update public.berkut_billing_settings set value = 'on' where key = 'paywall';
+update public.berkut_billing_settings set value = 'u0,u1' where key = 'free_units';
+select public.berkut_apply_subscription('00000000-0000-0000-0000-00000000000a', 'yearly', 'active',
+  now() + interval '30 days', false, 'cus_TestAlice', 'sub_TestAlice');
+
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+select rls_test.ok((select count(*) from public.exercises where id = 'rt-e1') = 0, 'paywall on: anon cannot read paid exercises');
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+select rls_test.ok((select count(*) from public.exercises where id = 'rt-e1') = 0, 'paywall on: bob without a plan cannot read paid exercises');
+select rls_test.ok((select count(*) from public.berkut_subscriptions) = 0, 'bob cannot see alice''s plan');
+select rls_test.ok(rls_test.refused($$insert into public.berkut_subscriptions (user_id, plan, status) values ('00000000-0000-0000-0000-00000000000b', 'comp', 'active')$$),
+  'bob cannot give himself a plan');
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+select rls_test.ok((select count(*) from public.exercises where id = 'rt-e1') = 1, 'paywall on: alice with a plan reads paid exercises');
+select rls_test.ok((select count(*) from public.berkut_subscriptions) = 1, 'alice sees her own plan');
+select rls_test.ok(rls_test.refused($$update public.berkut_subscriptions set current_period_end = null$$), 'alice cannot change her plan');
+
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000e', true);
+select rls_test.ok((select count(*) from public.exercises where id = 'rt-e1') = 1, 'paywall on: editors still read every exercise');
+reset role;
+
+-- A free unit stays open to everyone.
+update public.berkut_billing_settings set value = 'u0,rt-live' where key = 'free_units';
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+select rls_test.ok((select count(*) from public.exercises where id = 'rt-e1') = 1, 'paywall on: anon reads a free unit''s exercises');
+reset role;
+
+-- An expired plan stops access; a comp plan isn't overwritten by Stripe.
+update public.berkut_billing_settings set value = 'u0' where key = 'free_units';
+update public.berkut_subscriptions set current_period_end = now() - interval '5 days'
+  where user_id = '00000000-0000-0000-0000-00000000000a';
+select rls_test.ok(public.berkut_lesson_access('rt-live-l1', '00000000-0000-0000-0000-00000000000a') = 'locked', 'an expired plan is locked');
+select public.berkut_apply_subscription('00000000-0000-0000-0000-00000000000b', 'comp', 'active', null, false, null, null);
+select public.berkut_apply_subscription('00000000-0000-0000-0000-00000000000b', 'monthly', 'canceled', now(), false, 'cus_TestBob', 'sub_TestBob');
+select rls_test.ok((select plan from public.berkut_subscriptions where user_id = '00000000-0000-0000-0000-00000000000b') = 'comp',
+  'Stripe never overwrites a comp plan');
+select rls_test.ok(public.berkut_lesson_access('rt-live-l1', '00000000-0000-0000-0000-00000000000b') = 'plan', 'a comp plan opens paid lessons');
+rollback;

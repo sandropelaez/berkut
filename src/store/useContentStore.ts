@@ -1,5 +1,15 @@
 import { create } from "zustand";
 import type { Exercise, ExerciseType, Lesson, Unit, Vocab } from "@/core/types";
+import { getSupabase } from "@/core/supabase";
+
+/** Whether Berkut Plus locks lessons, and which units stay free (e.g. "u0"). */
+export interface Paywall {
+  on: boolean;
+  sales_open: boolean;
+  free_units: string[];
+  founding_until?: string | null;
+}
+const NO_PAYWALL: Paywall = { on: false, sales_open: false, free_units: [] };
 
 interface RawUnit {
   id: string;
@@ -43,14 +53,17 @@ export interface CoursePayload {
   units: RawUnit[];
   lessons: RawLesson[];
   vocab: RawVocab[];
+  paywall?: Paywall;
 }
 
 interface ContentState {
   status: "idle" | "loading" | "ready" | "error";
   error: string | null;
   units: Unit[];
+  paywall: Paywall;
   loadCourse: (lang?: string) => Promise<void>;
-  loadLesson: (lessonId: string) => Promise<Lesson | null>;
+  /** The lesson, null if it can't be loaded, or "locked" if it needs Berkut Plus. */
+  loadLesson: (lessonId: string) => Promise<Lesson | null | "locked">;
 }
 
 function toUnit(raw: RawUnit, lessonsAll: RawLesson[], vocabAll: RawVocab[]): Unit {
@@ -90,6 +103,7 @@ export const useContentStore = create<ContentState>((set, get) => ({
   status: "idle",
   error: null,
   units: [],
+  paywall: NO_PAYWALL,
 
   loadCourse: async (lang = "kk") => {
     if (get().status === "loading") return;
@@ -119,14 +133,20 @@ export const useContentStore = create<ContentState>((set, get) => ({
         );
       }
       const units = payload.units.map((u) => toUnit(u, payload.lessons, payload.vocab));
-      set({ status: "ready", units });
+      set({ status: "ready", units, paywall: payload.paywall ?? NO_PAYWALL });
     } catch (e: any) {
       set({ status: "error", error: e?.message ?? "load_failed" });
     }
   },
 
   loadLesson: async (lessonId) => {
-    const res = await fetch(`/api/content?action=lesson&id=${encodeURIComponent(lessonId)}`);
+    // Lessons in paid units need the learner's sign-in, so it goes along.
+    const { data: auth } = (await getSupabase()?.auth.getSession()) ?? { data: { session: null } };
+    const token = auth.session?.access_token;
+    const res = await fetch(`/api/content?action=lesson&id=${encodeURIComponent(lessonId)}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+    if (res.status === 402) return "locked";
     if (!res.ok) return null;
     const data = (await res.json()) as {
       lesson: RawLesson;
