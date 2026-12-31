@@ -11,6 +11,8 @@
 --   * Card and address details stay at Stripe. We keep Stripe's ids, the
 --     plan, its status and when it renews.
 --   * A 'comp' plan is a free plan granted by hand. Stripe never overwrites it.
+--   * A support payment is a one-time payment of an amount the learner picks,
+--     to help improve Berkut. It unlocks nothing; we keep the amount and when.
 --   * The paywall is OFF until launch (setting paywall = 'on'). While it's
 --     off every active lesson stays open to everyone, exactly as before.
 --     When it's on, lessons in the free units (setting free_units, e.g.
@@ -48,6 +50,28 @@ create table if not exists public.berkut_stripe_events (
 alter table public.berkut_stripe_events enable row level security;
 revoke all on public.berkut_stripe_events from public, anon, authenticated;
 
+-- 2b. One-time support payments --------------------------------------------
+create table if not exists public.berkut_support_payments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users (id) on delete set null,
+  stripe_checkout_session_id text not null unique check (stripe_checkout_session_id ~ '^cs_[A-Za-z0-9_]+$'),
+  amount_total int not null check (amount_total >= 0),
+  currency text not null check (currency ~ '^[a-z]{3}$'),
+  created_at timestamptz not null default now()
+);
+create index if not exists berkut_support_payments_user_id_idx on public.berkut_support_payments (user_id);
+alter table public.berkut_support_payments enable row level security;
+
+drop policy if exists "learners read their own support payments" on public.berkut_support_payments;
+create policy "learners read their own support payments" on public.berkut_support_payments
+  for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "admins read support payments" on public.berkut_support_payments;
+create policy "admins read support payments" on public.berkut_support_payments
+  for select to authenticated using ((select public.is_admin()));
+
+revoke all on public.berkut_support_payments from public, anon, authenticated;
+grant select on public.berkut_support_payments to authenticated;
+
 -- 3. Billing settings (webhook signing secret, launch switches) --------------
 -- Never readable through the API roles; only the service role reads them.
 create table if not exists public.berkut_billing_settings (
@@ -64,7 +88,10 @@ insert into public.berkut_billing_settings (key, value) values
   ('site_url', 'https://www.berkutai.com'),
   ('paywall', 'off'),
   ('sales_open', 'no'),
-  ('free_units', 'u0,u1')
+  ('free_units', 'u0,u1'),
+  -- The founding price is on offer while founding_open = 'yes' (or until the
+  -- optional founding_until date). No fixed end: it's closed by hand.
+  ('founding_open', 'yes')
 on conflict (key) do nothing;
 
 -- 4. Who may read a lesson ---------------------------------------------------
@@ -113,7 +140,9 @@ language sql stable security definer set search_path = '' as $$
     'sales_open', coalesce((select value from public.berkut_billing_settings where key = 'sales_open'), 'no') = 'yes',
     'free_units', to_jsonb(string_to_array(replace(coalesce(
       (select value from public.berkut_billing_settings where key = 'free_units'), ''), ' ', ''), ',')),
-    'founding_until', (select value from public.berkut_billing_settings where key = 'founding_until'))
+    'founding_open', coalesce((select value from public.berkut_billing_settings where key = 'founding_open'), 'no') = 'yes'
+      or coalesce((select value from public.berkut_billing_settings where key = 'founding_until') ~ '^\d{4}-\d{2}-\d{2}'
+        and (select value from public.berkut_billing_settings where key = 'founding_until')::timestamptz > now(), false))
 $$;
 
 -- Exercises of paid lessons need a plan once the paywall is on. With the
@@ -178,6 +207,15 @@ exception when unique_violation then
   return false;
 end $$;
 
+create or replace function public.berkut_record_support(
+  p_user_id uuid, p_session text, p_amount int, p_currency text
+) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.berkut_support_payments (user_id, stripe_checkout_session_id, amount_total, currency)
+  values (p_user_id, p_session, p_amount, p_currency)
+  on conflict (stripe_checkout_session_id) do nothing
+$$;
+
 create or replace function public.berkut_billing_setting(p_key text) returns text
 language sql stable security definer set search_path = '' as $$
   select value from public.berkut_billing_settings where key = p_key
@@ -199,6 +237,7 @@ begin
     'public.berkut_apply_subscription(uuid, text, text, timestamptz, boolean, text, text)',
     'public.berkut_billing_profile(uuid)',
     'public.berkut_claim_stripe_event(text, text)',
+    'public.berkut_record_support(uuid, text, int, text)',
     'public.berkut_billing_setting(text)',
     'public.berkut_set_billing_setting(text, text)'
   ] loop

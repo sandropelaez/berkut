@@ -180,6 +180,10 @@ select rls_test.ok(rls_test.refused($$select public.berkut_apply_subscription('0
 select rls_test.ok(rls_test.refused($$select public.berkut_lesson_access('rt-live-l1', '00000000-0000-0000-0000-00000000000a')$$),
   'anon cannot ask about someone else''s access');
 select rls_test.ok((select (public.berkut_paywall()->>'on')::boolean) = false, 'anon can read the paywall switch');
+select rls_test.ok((select (public.berkut_paywall()->>'founding_open')::boolean) = true, 'the founding price is open until closed by hand');
+select rls_test.ok(rls_test.refused('select count(*) from public.berkut_support_payments'), 'anon cannot read support payments');
+select rls_test.ok(rls_test.refused($$select public.berkut_record_support('00000000-0000-0000-0000-00000000000a', 'cs_test_x', 500, 'usd')$$),
+  'anon cannot record a support payment');
 rollback;
 
 -- Paywall on, rt-live not a free unit, alice has a plan, bob has none.
@@ -226,4 +230,19 @@ select public.berkut_apply_subscription('00000000-0000-0000-0000-00000000000b', 
 select rls_test.ok((select plan from public.berkut_subscriptions where user_id = '00000000-0000-0000-0000-00000000000b') = 'comp',
   'Stripe never overwrites a comp plan');
 select rls_test.ok(public.berkut_lesson_access('rt-live-l1', '00000000-0000-0000-0000-00000000000b') = 'plan', 'a comp plan opens paid lessons');
+rollback;
+
+-- Support payments: each learner sees only their own; a retried webhook adds nothing.
+begin;
+select public.berkut_record_support('00000000-0000-0000-0000-00000000000a', 'cs_test_Alice1', 500, 'usd');
+select public.berkut_record_support('00000000-0000-0000-0000-00000000000a', 'cs_test_Alice1', 500, 'usd');
+select public.berkut_record_support('00000000-0000-0000-0000-00000000000b', 'cs_test_Bob1', 1000, 'usd');
+select rls_test.ok((select count(*) from public.berkut_support_payments) = 2, 'a retried support payment is recorded once');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+select rls_test.ok((select count(*) from public.berkut_support_payments) = 1, 'alice sees only her own support payment');
+select rls_test.ok(rls_test.refused($$insert into public.berkut_support_payments (user_id, stripe_checkout_session_id, amount_total, currency) values ('00000000-0000-0000-0000-00000000000a', 'cs_test_fake', 1, 'usd')$$),
+  'alice cannot add a support payment');
+select rls_test.ok(rls_test.refused($$select public.berkut_lesson_access('rt-live-l1', '00000000-0000-0000-0000-00000000000a')$$) and
+  (select count(*) from public.berkut_support_payments where amount_total = 1000) = 0, 'a support payment opens nothing and stays private');
 rollback;

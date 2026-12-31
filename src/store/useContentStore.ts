@@ -7,7 +7,7 @@ export interface Paywall {
   on: boolean;
   sales_open: boolean;
   free_units: string[];
-  founding_until?: string | null;
+  founding_open?: boolean;
 }
 const NO_PAYWALL: Paywall = { on: false, sales_open: false, free_units: [] };
 

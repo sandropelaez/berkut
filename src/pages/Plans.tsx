@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Button, Icon, Loader } from "@/components/ui";
 import { useAuth } from "@/core/useAuth";
 import { goToBilling, planActive, useMyPlan } from "@/core/billing";
-import { PLAN_LIST, PLAN_NAMES, formatPrice, foundingOpen, type PlanId } from "@/core/plans";
+import { PLAN_LIST, PLAN_NAMES, SUPPORT_INFO, formatPrice, type PlanId } from "@/core/plans";
 import { useContentStore } from "@/store/useContentStore";
 
 // Berkut Plus: the plan page. Before launch (sales_open off) nothing can be
@@ -12,6 +12,7 @@ import { useContentStore } from "@/store/useContentStore";
 export default function Plans() {
   const [params] = useSearchParams();
   const welcome = params.get("welcome") === "1";
+  const thanks = params.get("thanks") === "1";
   const { role, loading: authLoading } = useAuth();
   const { plan, loading, reload } = useMyPlan();
   const status = useContentStore((s) => s.status);
@@ -42,7 +43,7 @@ export default function Plans() {
   const canBuy = paywall.sales_open || isAdmin;
   const active = planActive(plan);
 
-  async function go(action: "checkout" | "portal", id?: PlanId) {
+  async function go(action: "checkout" | "portal", id?: PlanId | "support") {
     setError(null);
     setBusy(id ?? action);
     try {
@@ -78,6 +79,13 @@ export default function Plans() {
         </div>
       )}
 
+      {thanks && (
+        <div className="card space-y-2" role="status">
+          <h2 className="text-title-sm">Thank you for supporting Berkut</h2>
+          <p className="text-small text-berkut-ink-muted">Your payment goes into making more and better lessons.</p>
+        </div>
+      )}
+
       {active && plan ? (
         <section className="card space-y-4">
           <div className="flex items-center gap-3">
@@ -103,7 +111,7 @@ export default function Plans() {
             </p>
           )}
           <ul className="space-y-3">
-            {PLAN_LIST.filter((p) => p.id !== "founding" || foundingOpen(paywall.founding_until)).map((p) => (
+            {PLAN_LIST.filter((p) => p.id !== "founding" || paywall.founding_open).map((p) => (
               <li key={p.id} className="card space-y-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="text-title-sm">{p.title}</h2>
@@ -133,6 +141,23 @@ export default function Plans() {
           </p>
         </>
       )}
+
+      <section className="card space-y-3">
+        <h2 className="text-title-sm">Support Berkut</h2>
+        <p className="text-small text-berkut-ink-muted">
+          Want to help Berkut grow? Pay any amount from {formatPrice(SUPPORT_INFO.minimum)}, once, and it goes into new
+          lessons and audio. It doesn't unlock anything or renew, and it isn't a tax-deductible donation.
+        </p>
+        {canBuy ? (
+          <Button variant="secondary" block disabled={busy !== null} onClick={() => go("checkout", "support")}>
+            {busy === "support" ? "Opening checkout…" : "Choose an amount"}
+          </Button>
+        ) : (
+          <Button variant="secondary" block disabled>
+            Coming soon
+          </Button>
+        )}
+      </section>
 
       {error && (
         <p className="text-small text-berkut-danger" role="alert">

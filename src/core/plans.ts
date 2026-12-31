@@ -14,14 +14,14 @@ export interface PlanInfo {
 }
 
 export const PLAN_LIST: PlanInfo[] = [
-  { id: "yearly", title: "Yearly", amount: 3900, interval: "year", note: "Every unit, all year." },
-  { id: "monthly", title: "Monthly", amount: 599, interval: "month", note: "Cancel any time." },
+  { id: "yearly", title: "Yearly", amount: 1900, interval: "year", note: "Every unit, all year." },
+  { id: "monthly", title: "Monthly", amount: 299, interval: "month", note: "Cancel any time." },
   {
     id: "founding",
     title: "Founding member",
-    amount: 1900,
+    amount: 900,
     interval: "year",
-    note: "The yearly plan at half price, kept for as long as you stay. For learners who join at launch.",
+    note: "For early members: the yearly plan for less than half, and you keep this price for as long as you stay subscribed.",
   },
 ];
 
@@ -38,7 +38,6 @@ export function formatPrice(cents: number, interval?: "month" | "year"): string 
   return interval ? `${s} a ${interval}` : s;
 }
 
-export function foundingOpen(until: string | null | undefined, now = Date.now()): boolean {
-  const t = Date.parse(until ?? "");
-  return Number.isFinite(t) && now < t;
-}
+
+/** The one-time support payment: the learner picks the amount on Stripe's page. */
+export const SUPPORT_INFO = { minimum: 200, preset: 500, maximum: 50000 };

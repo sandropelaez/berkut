@@ -49,7 +49,7 @@ export function useMyPlan(): { plan: MyPlan | null; loading: boolean; reload: ()
  * Asks the billing function for a Stripe page (Checkout or the customer
  * portal) and goes there. Throws with a message for the learner.
  */
-export async function goToBilling(action: "checkout" | "portal", plan?: PlanId): Promise<void> {
+export async function goToBilling(action: "checkout" | "portal", plan?: PlanId | "support"): Promise<void> {
   const sb = getSupabase();
   const base = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -60,7 +60,7 @@ export async function goToBilling(action: "checkout" | "portal", plan?: PlanId):
   const res = await fetch(`${base}/functions/v1/berkut-billing/${action}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, apikey: anon, "Content-Type": "application/json" },
-    body: JSON.stringify(plan ? { plan } : {}),
+    body: JSON.stringify(plan === "support" ? { kind: "support" } : plan ? { plan } : {}),
   });
   const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!res.ok || !body.url) throw new Error(body.error || "Payments aren't working right now.");

@@ -1,7 +1,8 @@
 // berkut-billing: what the Berkut app calls to pay for Berkut Plus. Deployed with JWT
 // verification off: each route checks the learner's sign-in token itself.
-//   POST /berkut-billing/checkout  {plan:"monthly"|"yearly"|"founding"}
-//        -> { url } of a Stripe Checkout page. Needs a signed-in learner.
+//   POST /berkut-billing/checkout  {plan:"monthly"|"yearly"|"founding"} or {kind:"support"}
+//        -> { url } of a Stripe Checkout page. Needs a signed-in learner. A support payment
+//        is one-time; the learner chooses the amount on Stripe's page.
 //   POST /berkut-billing/portal    -> { url } of Stripe's page to manage or cancel the plan.
 //
 // The first checkout or portal visit with a new Stripe key (or new prices) sets Stripe up:
@@ -10,10 +11,11 @@
 //
 // Secret (Supabase > Edge Functions > Secrets): BERKUT_STRIPE_SECRET_KEY, or else the shared
 // STRIPE_SECRET_KEY; a test key until BERKUT_LIVE=yes. Settings, as rows in
-// berkut_billing_settings (or as BERKUT_* secrets): site_url, founding_until (ISO date),
+// berkut_billing_settings (or as BERKUT_* secrets): site_url, founding_open ("yes" offers the
+// founding price until it's set to "no"), founding_until (optional ISO end date),
 // sales_open ("yes" opens checkout to everyone; until then only Berkut admins can check out),
 // test_buyers (comma-separated emails who may also check out, test key only).
-import { CLOSED_MESSAGE, CURRENCY, SETUP_VERSION, STATEMENT_DESCRIPTOR, PLANS, WEBHOOK_EVENTS, checkoutParams, corsHeaders, endpointUpToDate, foundingOpen, keyFingerprint, parseCheckout, plansFingerprint, priceMatches, salesOpen, testBuyer } from "../_shared/billing.js";
+import { CLOSED_MESSAGE, CURRENCY, SETUP_VERSION, STATEMENT_DESCRIPTOR, PLANS, SUPPORT, WEBHOOK_EVENTS, checkoutParams, corsHeaders, endpointUpToDate, foundingOpen, keyFingerprint, parseCheckout, plansFingerprint, priceMatches, salesOpen, supportPriceMatches, testBuyer } from "../_shared/billing.js";
 import { HttpError, currentUser, env, json, rpc, setting, stripe, stripeKey } from "../_shared/server.js";
 
 Deno.serve(async req => {
@@ -40,16 +42,17 @@ async function checkout(req, site) {
   const profile = (await rpc("berkut_billing_profile", { p_user_id: user.id })) || {};
   const tester = !!user.email_confirmed_at && testBuyer(user.email, await setting("BERKUT_TEST_BUYERS"), stripeKey());
   if (!salesOpen(await setting("BERKUT_SALES_OPEN")) && !tester && !profile.admin) throw new HttpError(403, CLOSED_MESSAGE);
-  const ask = parseCheckout(await req.json().catch(() => null), { founding: foundingOpen(await setting("BERKUT_FOUNDING_UNTIL")) });
+  const ask = parseCheckout(await req.json().catch(() => null), { founding: foundingOpen(await setting("BERKUT_FOUNDING_UNTIL"), Date.now(), await setting("BERKUT_FOUNDING_OPEN")) });
   if (ask.error) throw new HttpError(400, ask.error);
-  if (profile.member) throw new HttpError(409, "You already have Berkut Plus. Manage it from the Plans page.");
+  if (ask.kind === "plan" && profile.member) throw new HttpError(409, "You already have Berkut Plus. Manage it from the Plans page.");
   await ensureSetup(site);
-  const prices = await stripe("prices", { params: { "lookup_keys[]": PLANS[ask.plan].lookupKey, active: "true" } });
+  const lookupKey = ask.kind === "support" ? SUPPORT.lookupKey : PLANS[ask.plan].lookupKey;
+  const prices = await stripe("prices", { params: { "lookup_keys[]": lookupKey, active: "true" } });
   const priceId = prices.data?.[0]?.id;
   if (!priceId) throw new HttpError(503, "Payments aren't set up yet.");
   const session = await stripe("checkout/sessions", {
     method: "POST",
-    params: checkoutParams({ userId: user.id, email: user.email, customer: profile.customer, priceId, site }),
+    params: checkoutParams({ userId: user.id, email: user.email, customer: profile.customer, priceId, site, kind: ask.kind }),
   });
   return { url: session.url };
 }
@@ -105,6 +108,28 @@ async function setup(site) {
       },
     });
     done.push(`price ${p.lookupKey}: ${current ? "replaced" : "created"}`);
+  }
+
+  // 1b. The choose-your-amount support price (one-time).
+  {
+    const found = await stripe("prices", { params: { "lookup_keys[]": SUPPORT.lookupKey } });
+    const current = found.data?.[0];
+    if (supportPriceMatches(current)) done.push(`price ${SUPPORT.lookupKey}: already there`);
+    else {
+      const meta = { app: "berkut", berkut_kind: "support" };
+      await stripe("prices", {
+        method: "POST",
+        params: {
+          currency: CURRENCY,
+          custom_unit_amount: { enabled: "true", minimum: SUPPORT.minimum, preset: SUPPORT.preset, maximum: SUPPORT.maximum },
+          lookup_key: SUPPORT.lookupKey, ...(current ? { transfer_lookup_key: "true" } : {}),
+          ...(current?.product ? { product: typeof current.product === "string" ? current.product : current.product.id }
+            : { product_data: { name: SUPPORT.name, statement_descriptor: STATEMENT_DESCRIPTOR, metadata: meta } }),
+          metadata: meta,
+        },
+      });
+      done.push(`price ${SUPPORT.lookupKey}: ${current ? "replaced" : "created"}`);
+    }
   }
 
   // 2. Berkut's own webhook. Stripe shows its signing secret only when it's created, so

@@ -81,8 +81,12 @@ a webhook and a customer-portal configuration tagged `app=berkut`. Nothing touch
   granted by hand (`select public.berkut_apply_subscription(<user id>, 'comp', 'active', null, false, null, null)`
   as the database owner); Stripe never overwrites it.
 - **Launch switches** (rows in `berkut_billing_settings`): `sales_open` (`yes` lets everyone check out; until
-  then only Berkut admins, and `test_buyers` emails on a test key), `paywall`, `free_units`, `founding_until`
-  (ISO date; the founding price shows and sells only before it), `site_url`.
+  then only Berkut admins, and `test_buyers` emails on a test key), `paywall`, `free_units`, `founding_open`
+  (`yes` by default: the founding price shows and sells until it's set to `no`; there is no fixed end),
+  optional `founding_until` (an ISO end date), `site_url`.
+- **Support Berkut**: a one-time payment of an amount the learner picks on Stripe's page (US$2 to US$500,
+  suggested US$5), under the same launch lock. It unlocks nothing; the webhook records it in
+  `berkut_support_payments`.
 - **Stripe key**: the Edge Function secret `BERKUT_STRIPE_SECRET_KEY`, or else the shared `STRIPE_SECRET_KEY`.
   Only `sk_test_` keys work until the secret `BERKUT_LIVE=yes`. The first checkout or portal visit with a new
   key (or new prices) creates the prices, Berkut's webhook (its signing secret goes into

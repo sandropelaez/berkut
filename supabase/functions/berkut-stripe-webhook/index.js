@@ -8,7 +8,7 @@
 //
 // Every handler is safe to run twice: plans are rewritten from the subscription as Stripe
 // has it now (fetched fresh, so events arriving out of order can't leave a stale status).
-import { plainlyNotOurs, subscriptionArgs, subscriptionIdOf, verifyStripeSignature } from "../_shared/billing.js";
+import { isPaymentCompletion, plainlyNotOurs, subscriptionArgs, subscriptionIdOf, supportArgs, verifyStripeSignature } from "../_shared/billing.js";
 import { json, rpc, stripe } from "../_shared/server.js";
 
 let secret = null;
@@ -29,6 +29,10 @@ Deno.serve(async req => {
       const sub = await stripe(`subscriptions/${encodeURIComponent(subId)}`);
       const args = subscriptionArgs(sub);
       if (args) await rpc("berkut_apply_subscription", args);
+    }
+    if (isPaymentCompletion(event.type)) {
+      const args = supportArgs(event.data.object);
+      if (args) await rpc("berkut_record_support", args);
     }
     await rpc("berkut_claim_stripe_event", { p_id: event.id, p_type: event.type });
     return json({ received: true });

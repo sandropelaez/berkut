@@ -10,14 +10,22 @@
 // the lookup key to it; people already on a plan keep the price they joined at.
 export const CURRENCY = "usd";
 export const PLANS = {
-  monthly:  { lookupKey: "berkut_plus_monthly",  plan: "monthly",         amount: 599,  interval: "month", name: "Berkut Plus (monthly)" },
-  yearly:   { lookupKey: "berkut_plus_yearly",   plan: "yearly",          amount: 3900, interval: "year",  name: "Berkut Plus (yearly)" },
-  founding: { lookupKey: "berkut_plus_founding", plan: "founding_yearly", amount: 1900, interval: "year",  name: "Berkut Plus founding member (yearly)" },
+  monthly:  { lookupKey: "berkut_plus_monthly",  plan: "monthly",         amount: 299,  interval: "month", name: "Berkut Plus (monthly)" },
+  yearly:   { lookupKey: "berkut_plus_yearly",   plan: "yearly",          amount: 1900, interval: "year",  name: "Berkut Plus (yearly)" },
+  founding: { lookupKey: "berkut_plus_founding", plan: "founding_yearly", amount: 900,  interval: "year",  name: "Berkut Plus founding member (yearly)" },
+};
+// A one-time payment of an amount the learner chooses, to help improve Berkut.
+// Not a charitable donation and it unlocks nothing. Stripe's Checkout page asks for
+// the amount (a price with custom_unit_amount), within these bounds, in US cents.
+export const SUPPORT = {
+  lookupKey: "berkut_support_once", name: "Support Berkut (one-time)",
+  minimum: 200, preset: 500, maximum: 50000,
 };
 // What learners see on their card statement for plan payments. 5-22 characters.
 export const STATEMENT_DESCRIPTOR = "BERKUT";
 export const WEBHOOK_EVENTS = [
   "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
   "invoice.paid",
   "invoice.payment_failed",
   "customer.subscription.created",
@@ -29,8 +37,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const planForLookupKey = key => Object.values(PLANS).find(p => p.lookupKey === key)?.plan || null;
 
-// The founding price is open until founding_until (an ISO date); unset means closed.
-export function foundingOpen(until, now = Date.now()) {
+// The founding price is on offer while the founding_open setting is "yes", or until the
+// optional founding_until date (ISO). There's no fixed end: it's closed by hand.
+export function foundingOpen(until, now = Date.now(), open = "") {
+  if (String(open || "").trim().toLowerCase() === "yes") return true;
   const t = Date.parse(until || "");
   return Number.isFinite(t) && now < t;
 }
@@ -97,16 +107,34 @@ export function safeEqual(a, b) {
 // What a learner asked for, checked. Returns { error } or the cleaned request.
 export function parseCheckout(body, { founding } = {}) {
   if (!body || typeof body !== "object") return { error: "bad request" };
+  if (body.kind === "support") return { kind: "support" }; // the amount is chosen on Stripe's page
   const which = body.plan;
   if (typeof which !== "string" || !Object.hasOwn(PLANS, which)) return { error: "unknown plan" };
   if (which === "founding" && !founding) return { error: "the founding price has closed" };
-  return { plan: which };
+  return { kind: "plan", plan: which };
 }
 
 // Stripe Checkout Session parameters. Return URLs come from the server's site_url
 // setting, never from the request.
-export function checkoutParams({ userId, email, customer, priceId, site }) {
+export function checkoutParams({ userId, email, customer, priceId, site, kind = "plan" }) {
   const back = new URL("/plans", site);
+  if (kind === "support") {
+    return {
+      mode: "payment",
+      client_reference_id: userId,
+      success_url: new URL("/plans?thanks=1", site).toString(),
+      cancel_url: back.toString(),
+      metadata: { berkut_user_id: userId, app: "berkut", kind: "support" },
+      ...(customer ? { customer } : { customer_email: email }),
+      line_items: [{ price: priceId, quantity: 1 }],
+      submit_type: "pay",
+      payment_intent_data: {
+        description: "Support Berkut",
+        statement_descriptor_suffix: "BERKUT",
+        metadata: { berkut_user_id: userId, app: "berkut", kind: "support" },
+      },
+    };
+  }
   const ok = new URL("/plans?welcome=1", site);
   return {
     mode: "subscription",
@@ -121,6 +149,30 @@ export function checkoutParams({ userId, email, customer, priceId, site }) {
   };
 }
 
+// Does the support price still match SUPPORT?
+export function supportPriceMatches(price) {
+  const c = price?.custom_unit_amount;
+  return !!price && price.active !== false && price.currency === CURRENCY && !price.recurring && !!c &&
+    c.minimum === SUPPORT.minimum && c.preset === SUPPORT.preset && c.maximum === SUPPORT.maximum;
+}
+
+// Arguments for public.berkut_record_support from a completed support checkout.
+export function supportArgs(session) {
+  if (session?.mode !== "payment" || session.metadata?.app !== "berkut" || session.metadata?.kind !== "support") return null;
+  if (session.payment_status !== "paid") return null;
+  const userId = session.metadata.berkut_user_id;
+  if (!UUID.test(userId || "") || !/^cs_[A-Za-z0-9_]+$/.test(session.id || "")) return null;
+  return {
+    p_user_id: userId,
+    p_session: session.id,
+    p_amount: session.amount_total ?? 0,
+    p_currency: session.currency || CURRENCY,
+  };
+}
+
+// Checkout events that can complete a support payment (a bank method can settle later).
+export const isPaymentCompletion = type => type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded";
+
 // Does a Stripe price still match what PLANS says?
 export function priceMatches(price, p) {
   return !!price && price.unit_amount === p.amount && price.currency === CURRENCY &&
@@ -129,7 +181,8 @@ export function priceMatches(price, p) {
 
 // A short fingerprint of the plan prices, so setup runs again when they change.
 export function plansFingerprint() {
-  return Object.values(PLANS).map(p => `${p.lookupKey}=${p.amount}/${p.interval}`).join(",");
+  return [...Object.values(PLANS).map(p => `${p.lookupKey}=${p.amount}/${p.interval}`),
+    `${SUPPORT.lookupKey}=${SUPPORT.minimum}-${SUPPORT.preset}-${SUPPORT.maximum}`].join(",");
 }
 
 // ---------------------------------------------------------------- webhook -> database
