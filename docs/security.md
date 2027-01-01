@@ -49,7 +49,7 @@ database messages.
 
 | Secret | Used by |
 | --- | --- |
-| `SUPABASE_DB_URL` | backup (Supabase "Session pooler" string) |
+| `SUPABASE_DB_URL` | backup (Supabase "Session pooler" or "Direct connection" string) |
 | `BACKUP_PASSPHRASE` | backup encryption |
 | `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` | Claude PR review |
 
