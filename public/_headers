@@ -10,3 +10,7 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Pronunciation clips: the file name is a hash of the sound, so a new take gets a new name.
+/audio/*
+  Cache-Control: public, max-age=31536000, immutable

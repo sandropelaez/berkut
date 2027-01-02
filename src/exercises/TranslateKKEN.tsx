@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { TranslateKKENPrompt } from "@/core/types";
 import { useKazakh } from "@/components/ScriptText";
-import { speakKazakh } from "@/core/tts";
+import { speakerFor } from "@/core/tts";
 import { answersMatch } from "@/core/scoring";
 import { ChoiceTile, optionState, SpokenPrompt } from "@/components/ui";
 
@@ -29,7 +29,7 @@ export default function TranslateKKEN({
         {...kazakh(prompt.promptKk)}
         instruction="Translate to English"
         size="sentence"
-        onSpeak={() => speakKazakh(prompt.promptKk)}
+        onSpeak={speakerFor(prompt.promptKk)}
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

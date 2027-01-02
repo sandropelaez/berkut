@@ -4,7 +4,7 @@ import { useStore } from "@/store/useStore";
 import { useContentStore } from "@/store/useContentStore";
 import { dueItems } from "@/core/srs";
 import { useKazakh } from "@/components/ScriptText";
-import { speakKazakh } from "@/core/tts";
+import { speakerFor } from "@/core/tts";
 import { answersMatch } from "@/core/scoring";
 import { MAX_GRADED } from "@/core/session";
 import { ChoiceTile, Logo, optionState, ProgressBar, SpokenPrompt } from "@/components/ui";
@@ -121,7 +121,7 @@ export default function Practice() {
         <SpokenPrompt
           {...kazakh(current.kazakh)}
           size={/\s/.test(current.kazakh.trim()) ? "sentence" : "word"}
-          onSpeak={() => speakKazakh(current.kazakh)}
+          onSpeak={speakerFor(current.kazakh)}
         />
       </div>
 

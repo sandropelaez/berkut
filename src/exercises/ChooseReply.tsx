@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ChooseReplyPrompt } from "@/core/types";
 import ScriptText, { useKazakh } from "@/components/ScriptText";
-import { speakKazakh } from "@/core/tts";
+import { speakerFor } from "@/core/tts";
 import { answersMatch } from "@/core/scoring";
 import { ChoiceTile, IconButton, optionState } from "@/components/ui";
 
@@ -17,6 +17,7 @@ export default function ChooseReply({
   const [picked, setPicked] = useState<string | null>(null);
   const kazakh = useKazakh();
   const line = kazakh(prompt.lineKk);
+  const speak = speakerFor(prompt.lineKk);
 
   function choose(option: string) {
     if (phase !== "answering") return;
@@ -39,7 +40,7 @@ export default function ChooseReply({
             <div className="mt-1 text-small text-berkut-ink-muted">{prompt.lineEn}</div>
           )}
         </div>
-        <IconButton icon="speaker" label="Play audio" tone="accent" onClick={() => speakKazakh(prompt.lineKk)} />
+        {speak && <IconButton icon="speaker" label="Play audio" tone="accent" onClick={speak} />}
       </div>
 
       <div className="grid grid-cols-1 gap-3">
