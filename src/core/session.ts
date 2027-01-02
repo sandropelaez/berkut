@@ -24,6 +24,7 @@ import type {
   TranslateKKENPrompt,
   TypeAnswerPrompt,
 } from "@/core/types";
+import { giveaways } from "@/core/giveaway";
 import { normalize } from "@/core/scoring";
 
 export type SessionKind = "new" | "echo" | "review" | "mistake";
@@ -51,6 +52,9 @@ export const MISTAKE_GAP = 3;
 export const MAX_GRADED = 10;
 /** Stop re-asking the same exercise after this many requeues. */
 export const MAX_REQUEUES = 2;
+
+/** Tiles that aren't in the answer: with none, tapping every tile is enough. */
+export const MIN_SPARE_TILES = 2;
 
 const MAX_TILE_WORDS = 7;
 const MATCH_SIZE = 5;
@@ -328,6 +332,30 @@ function spotBlank(prompt: FillBlankPrompt, pair: Pair, rand: Rand): SpotMistake
   return { type: "SPOT_MISTAKE", sentenceKk: before + bad + after, meaningEn: pair.en, isCorrect: false, fix: pair };
 }
 
+/**
+ * Words a Kazakh sentence can take or leave (the verb ending already says who;
+ * болады is an optional "is"), so as spare tiles they could make a second right
+ * answer.
+ */
+const OPTIONAL_WORDS = "мен сен сіз ол біз сендер сіздер олар менің сенің сіздің оның біздің олардың болады".split(" ");
+
+/** Tops up a tile sentence that has too few words to choose between. */
+function withSpareTiles(prompt: ExercisePrompt, bank: Bank, rand: Rand): ExercisePrompt {
+  if (prompt.type !== "TRANSLATE_EN_KK") return prompt;
+  const missing = MIN_SPARE_TILES - (prompt.tiles.length - prompt.correctAns.length);
+  if (missing <= 0) return prompt;
+  const pair = { kk: prompt.correctAns.join(" "), en: prompt.promptEn };
+  // Word by word: a tile can hold two ("қош келдіңіз"), and "қош" beside it
+  // would let a learner spell the right answer in tiles that don't count.
+  const bare = (t: string) => normalize(t).replace(/…/g, "");
+  const have = new Set([...prompt.tiles.flatMap((t) => words(bare(t))), ...OPTIONAL_WORDS]);
+  const extra = bank
+    .tileDistractors(pair, prompt.correctAns, [], missing + have.size, rand)
+    .filter((t) => !have.has(bare(t)))
+    .slice(0, missing);
+  return { ...prompt, tiles: [...prompt.tiles, ...extra] };
+}
+
 /** Same exercise with its options in a new order. */
 function reshuffled(prompt: ExercisePrompt, rand: Rand): ExercisePrompt {
   switch (prompt.type) {
@@ -396,7 +424,7 @@ function variantsOf(prompt: ExercisePrompt, bank: Bank, rand: Rand): ExercisePro
       break;
     }
   }
-  const found = out.filter((p): p is ExercisePrompt => p !== null);
+  const found = out.filter((p): p is ExercisePrompt => p !== null && giveaways(p).length === 0);
   // Nothing else fits (a grammar question, a dialogue line): ask it again.
   return found.length || prompt.type === "TEACH" ? found : [reshuffled(prompt, rand)];
 }
@@ -503,7 +531,7 @@ export function buildSession(lesson: Lesson, rand: Rand = Math.random): SessionI
       queue.push(item(ex, ex.prompt, "new"));
       continue;
     }
-    queue.push(item(ex, reshuffled(ex.prompt, rand), "new"));
+    queue.push(item(ex, withSpareTiles(reshuffled(ex.prompt, rand), bank, rand), "new"));
     seen++;
     // No fresh format left means another exercise's echo already covers it.
     const echo = echoed.has(ex) ? pick(ex, () => undefined) : undefined;

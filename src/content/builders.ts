@@ -22,7 +22,8 @@ import {
   type Person,
   type Possessor,
 } from "@/core/harmony";
-import { MAX_GRADED } from "@/core/session";
+import { giveaways, hasKazakh } from "@/core/giveaway";
+import { MAX_GRADED, MIN_SPARE_TILES } from "@/core/session";
 import { toScript } from "@/core/transliterate";
 
 /** Fewest graded exercises a lesson may have; the session adds echoes up to MAX_GRADED. */
@@ -103,6 +104,7 @@ export function match(pairs: Array<[string, string]>): Item {
   return { prompt: { type: "MATCH_PAIRS", pairs: pairs.map(([kazakh, english]) => ({ kazakh, english })) } };
 }
 
+/** `hintEn` is English only: the learner reads it before answering. */
 export function fill(before: string, after: string, correct: string, wrong: string[], hintEn?: string): Item {
   return {
     prompt: {
@@ -329,15 +331,17 @@ export function compileLesson(lesson: ContentLesson): CompiledExercise[] {
   });
 }
 
-/** Throws on structurally broken exercises; returns the number checked. */
+/** Throws on exercises that are broken or give their answer away; returns the number checked. */
 export function validateUnits(units: ContentUnit[]): number {
   const errors: string[] = [];
   const lessonIds = new Set<string>();
   const vocabIds = new Set<string>();
   let n = 0;
   for (const u of units) {
-    for (const [suffix] of u.vocab) {
+    for (const [suffix, , english] of u.vocab) {
       const id = `vb-${u.id}-${suffix}`;
+      // The daily review offers the English as an option under the Kazakh word.
+      if (hasKazakh(english)) errors.push(`${id}: Kazakh in the English gives the word away: "${english}"`);
       if (vocabIds.has(id)) errors.push(`duplicate vocab ${id}`);
       vocabIds.add(id);
     }
@@ -354,6 +358,7 @@ export function validateUnits(units: ContentUnit[]): number {
         n++;
         const p = ex.prompt;
         const where = ex.id;
+        for (const why of giveaways(p)) errors.push(`${where} gives its answer away: ${why}`);
         if ("options" in p) {
           const opts = (p as { options: string[] }).options;
           if (new Set(opts).size !== opts.length) errors.push(`${where}: duplicate options ${opts}`);
@@ -375,6 +380,7 @@ export function validateUnits(units: ContentUnit[]): number {
             if (k < 0) errors.push(`${where}: tile "${w}" missing`);
             else pool.splice(k, 1);
           }
+          if (pool.length < MIN_SPARE_TILES) errors.push(`${where}: needs ${MIN_SPARE_TILES} tiles that aren't in the answer`);
           if (pool.some((d) => p.correctAns.includes(d))) errors.push(`${where}: distractor duplicates an answer tile`);
           if (p.tiles.some((t) => /[.,!?]/.test(t))) errors.push(`${where}: punctuation in tiles`);
         }
