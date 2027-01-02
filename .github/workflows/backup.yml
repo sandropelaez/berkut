@@ -15,8 +15,9 @@ name: Nightly database backup
 #
 # Needs two repository secrets (Settings → Secrets and variables → Actions):
 # - SUPABASE_DB_URL: the "Session pooler" connection string from Supabase
-#   (Connect button), with the database password filled in. GitHub's runners
-#   have no IPv6, so the direct db.<ref>.supabase.co address won't work.
+#   (Connect button), with the database password filled in. The direct
+#   db.<ref>.supabase.co string works too: GitHub's runners have no IPv6 and
+#   can't reach that address, so the Dump step swaps in the session pooler.
 # - BACKUP_PASSPHRASE: a long random passphrase. Keep a copy in your
 #   password manager: without it the backups can't be opened.
 # Until both are set, the run finishes with a warning and stores nothing.
@@ -68,22 +69,58 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PGSSLMODE: require
+          PGCONNECT_TIMEOUT: "15"
+          POOLER_REGION: ap-southeast-1 # berkut-prod's region
         run: |
           set -euo pipefail
           PG=/usr/lib/postgresql/17/bin
           mkdir -p "$RUNNER_TEMP/backup" && cd "$RUNNER_TEMP/backup"
+
+          # GitHub hides the whole secret in logs, not parts of it, so hide the
+          # password on its own as well.
+          password="${SUPABASE_DB_URL#*://*:}"; password="${password%@*}"
+          echo "::add-mask::$password"
+          case "$password" in
+            *'[YOUR-'*) echo "::error::SUPABASE_DB_URL still has the [YOUR-PASSWORD] placeholder in it."; exit 1 ;;
+          esac
+
+          # The direct address is IPv6 only. Reach the same database through the
+          # session pooler instead. A region has more than one pooler, and only
+          # the right one knows this project, so list them all.
+          direct='^postgres(ql)?://postgres:(.*)@db\.([a-z0-9]+)\.supabase\.co(:[0-9]+)?(/.*)?$'
+          urls=("$SUPABASE_DB_URL")
+          if [[ "$SUPABASE_DB_URL" =~ $direct ]]; then
+            path="${BASH_REMATCH[5]:-/postgres}"
+            urls=()
+            for n in 0 1; do
+              urls+=("postgresql://postgres.${BASH_REMATCH[3]}:${BASH_REMATCH[2]}@aws-$n-$POOLER_REGION.pooler.supabase.com:5432$path")
+            done
+          fi
+
           # A hibernated free-plan database can take a few tries to wake.
+          db=""
           for i in 1 2 3 4 5; do
-            "$PG/psql" "$SUPABASE_DB_URL" -Atqc 'select 1' >/dev/null && break
+            for url in "${urls[@]}"; do
+              if "$PG/psql" "$url" -Atqc 'select 1' >/dev/null 2>err.txt; then db="$url"; break 2; fi
+              cat err.txt
+              # Retrying a wrong password only gets this runner blocked.
+              if grep -q 'password authentication failed' err.txt; then
+                echo "::error::The database refused the password in SUPABASE_DB_URL."; exit 1
+              fi
+            done
             echo "database not answering yet (try $i)"; sleep 20
           done
-          "$PG/pg_dump" "$SUPABASE_DB_URL" -Fc --no-owner --no-privileges \
+          rm -f err.txt
+          if [ -z "$db" ]; then echo "::error::Could not reach the database."; exit 1; fi
+
+          "$PG/pg_dump" "$db" -Fc --no-owner --no-privileges \
             --schema=public --exclude-table='public.shedwig_*' -f berkut-public.dump
-          "$PG/pg_dump" "$SUPABASE_DB_URL" -Fc --data-only \
+          "$PG/pg_dump" "$db" -Fc --data-only \
             --table=auth.users --table=auth.identities -f berkut-auth.dump
           # Check both files are readable dumps before keeping them.
-          "$PG/pg_restore" --list berkut-public.dump | grep -q 'TABLE DATA public exercises'
-          "$PG/pg_restore" --list berkut-auth.dump | grep -q 'TABLE DATA auth users'
+          "$PG/pg_restore" --list berkut-public.dump | grep 'TABLE DATA public exercises' >/dev/null
+          "$PG/pg_restore" --list berkut-auth.dump | grep 'TABLE DATA auth users' >/dev/null
           ls -l
 
       - name: Encrypt
