@@ -74,12 +74,15 @@ session's runbook; `docs/lesson-sources.json` is its state.
    - `en()` gets at least two words that aren't in the answer.
    Fix the question rather than the check: keep the meaning in the hint, so it
    can still be answered.
-   Don't use `listen()`: Listening is retired until there is recorded audio.
+   Don't use `listen()`: Listening exercises are retired.
    The app also turns every lesson's own questions into typed answers and
    right-or-wrong checks for its repeats and review, so authored questions
    don't need to cover every format.
 5. **Build and check.** `npm run content:build`, then `npm run ci`
    (typecheck, tests, build). Fix until green.
+   Then make clips for the new texts (`docs/audio.md`) and commit them. If that
+   can't be done in this run, ship without and say so in the report: new texts
+   use the device's Kazakh voice, or no speaker button, until they have a clip.
 6. **Ship.** Update `docs/lesson-sources.json` (`lastSyncedAt` = the time
    this run listed the folder, refresh `files`, write a one-line
    `lastSyncNote`). Commit to a branch `lesson-sync/<YYYY-MM-DD>`, open a PR

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SpotMistakePrompt } from "@/core/types";
 import ScriptText, { useKazakh } from "@/components/ScriptText";
-import { speakKazakh } from "@/core/tts";
+import { speakerFor } from "@/core/tts";
 import { ChoiceTile, optionState, SpokenPrompt } from "@/components/ui";
 
 const CHOICES = [
@@ -33,7 +33,7 @@ export default function SpotMistake({
         {...kazakh(prompt.sentenceKk)}
         instruction={`Does this mean “${prompt.meaningEn}”?`}
         size={/\s/.test(prompt.sentenceKk.trim()) ? "sentence" : "word"}
-        onSpeak={() => speakKazakh(prompt.sentenceKk)}
+        onSpeak={speakerFor(prompt.sentenceKk)}
       />
 
       <div className="grid grid-cols-2 gap-3">

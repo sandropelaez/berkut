@@ -148,6 +148,18 @@ export default function Settings() {
           Reset local progress
         </Button>
       </section>
+
+      <p className="text-small text-berkut-ink-muted">
+        Kazakh voice:{" "}
+        <a href="https://github.com/IS2AI/Kazakh_TTS" target="_blank" rel="noreferrer" className="underline">
+          KazakhTTS2
+        </a>{" "}
+        by ISSAI, Nazarbayev University, made into clips with Piper and edited,{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">
+          CC BY 4.0
+        </a>
+        .
+      </p>
     </div>
   );
 }

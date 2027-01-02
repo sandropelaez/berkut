@@ -19,3 +19,6 @@ vite.config.d.ts
 dist-e2e
 test-results
 playwright-report
+__pycache__
+/models
+/spoken.txt

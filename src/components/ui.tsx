@@ -279,6 +279,7 @@ export interface SpokenPromptProps {
   transliteration?: string;
   instruction?: string;
   size?: "word" | "sentence";
+  /** Says the text; leave out to hide the speaker button. */
   onSpeak?: () => void;
 }
 
@@ -291,7 +292,7 @@ export function SpokenPrompt({ text, transliteration, instruction, size = "word"
         <span lang="kk" className={cx("min-w-0 break-words text-berkut-ink", size === "word" ? "text-display-word" : "text-display-sentence")}>
           {text}
         </span>
-        <IconButton icon="speaker" label="Play audio" tone="accent" onClick={onSpeak} />
+        {onSpeak && <IconButton icon="speaker" label="Play audio" tone="accent" onClick={onSpeak} />}
       </div>
       {transliteration && <div className="text-translit text-berkut-ink-muted">{transliteration}</div>}
     </div>

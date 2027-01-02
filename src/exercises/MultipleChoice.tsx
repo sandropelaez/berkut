@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { MultipleChoicePrompt } from "@/core/types";
 import ScriptText, { useKazakh } from "@/components/ScriptText";
-import { speakKazakh } from "@/core/tts";
+import { speakerFor } from "@/core/tts";
 import { answersMatch } from "@/core/scoring";
 import { ChoiceTile, optionState, SpokenPrompt } from "@/components/ui";
 
@@ -31,7 +31,7 @@ export default function MultipleChoice({
           {...kazakh(prompt.promptKk)}
           instruction={instruction}
           size={/\s/.test(prompt.promptKk.trim()) ? "sentence" : "word"}
-          onSpeak={() => speakKazakh(prompt.promptKk!)}
+          onSpeak={speakerFor(prompt.promptKk)}
         />
       ) : (
         <h2 className="text-prompt text-berkut-ink-muted">{instruction}</h2>

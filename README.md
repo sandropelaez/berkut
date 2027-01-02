@@ -109,7 +109,7 @@ pages, then `sales_open = yes` and `paywall = on`.
   section below the path, learnt alongside it, then A1.2–A2.2 content. See
   [`docs/curriculum.md`](docs/curriculum.md).
 - **Lesson player** with all 6 exercise types from §4: Multiple Choice,
-  Translate EN→KK, Translate KK→EN, Listening (Web Speech TTS), Match Pairs,
+  Translate EN→KK, Translate KK→EN, Listening (retired for now), Match Pairs,
   Fill-in-the-Blank — plus ungraded **teach cards** that explain a rule
   before it's practised.
 - **No question shows its own answer** (`src/core/giveaway.ts`): checked on every
@@ -299,7 +299,7 @@ One-time GitHub settings this needs (**Settings** on the repo):
 | Fastify monolith on Railway/Fly | **Cloudflare Worker** (`/api/*`). Same REST shape, JWT-verified, RLS-protected. Easier to operate at MVP scale. |
 | Prisma ORM | **Direct `@supabase/supabase-js` calls** with RLS as the authorisation boundary. Reintroduce Prisma in Phase 2 when query complexity warrants it. |
 | Modular monolith → service extraction | All API endpoints live under `/api`; refactor into per-service folders when one of them gets hot. |
-| Object storage for audio | **Web Speech TTS** for MVP (free, instant). Swap to pre-recorded MP3s in Supabase Storage at `/audio/{unit}/{lesson}/{word_id}.mp3` when budget allows. |
+| Object storage for audio | **Pre-made MP3s** served as static files from `public/audio/`, one per text. See [`docs/audio.md`](docs/audio.md). |
 | Redis cache (Phase 2) | Cloudflare edge cache (`s-maxage`, via the Worker's Cache API) on the leaderboard endpoint. Add Upstash Redis when traffic warrants. |
 | Mobile (Expo) | Not built — frontend is web-only for v1.1. The `core/` package is dependency-free and ready to be extracted into `packages/core` for an Expo app later. |
 
@@ -313,7 +313,6 @@ Things to add when you cross 1k users:
 - Sentry for browser + serverless error tracking.
 - A weekly cron (Worker Cron Trigger) to call `select reset_weekly_xp()` on
   Sundays at 00:00 UTC.
-- Pre-recorded native-speaker audio for Unit 1–3 vocab.
 - Speaking exercises with the Web Speech API.
 
 ## Useful commands

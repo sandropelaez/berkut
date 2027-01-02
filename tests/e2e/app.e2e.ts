@@ -38,6 +38,16 @@ test("a lesson opens, teaches, then asks a question", async ({ page }) => {
   expect(unexpected).toEqual([]);
 });
 
+test("tapping an example plays its recorded clip", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/lesson/u1-b1");
+  const clip = page.waitForResponse((r) => /\/audio\/[0-9a-f]{12}\.mp3$/.test(r.url()));
+  await page.getByRole("button", { name: /casual/ }).click();
+  const res = await clip;
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["content-type"]).toContain("audio/");
+});
+
 test("welcome page links to sign-up and sign-in", async ({ page }) => {
   await mockApi(page);
   await page.goto("/welcome");

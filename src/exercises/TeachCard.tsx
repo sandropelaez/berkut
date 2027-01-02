@@ -1,6 +1,6 @@
 import type { TeachPrompt } from "@/core/types";
 import ScriptText from "@/components/ScriptText";
-import { speakKazakh } from "@/core/tts";
+import { speakerFor } from "@/core/tts";
 import { Icon, Tag } from "@/components/ui";
 
 // Renders a string with **bold** and *italic* spans. Every segment goes
@@ -83,23 +83,27 @@ export default function TeachCard({ prompt }: { prompt: TeachPrompt }) {
 
       {prompt.examples && prompt.examples.length > 0 && (
         <div className="grid grid-cols-1 gap-2">
-          {prompt.examples.map((ex, i) => (
-            <button
-              key={i}
-              onClick={() => speakKazakh(plain(ex.kk))}
-              className="flex items-center gap-3 rounded-tile bg-berkut-surface p-3 pr-4 text-left transition-colors hover:bg-berkut-turquoise-soft"
-            >
-              <span className="iconbtn iconbtn-accent" aria-hidden="true"><Icon name="speaker" size={20} /></span>
-              <span className="flex-1">
-                <span lang="kk" className="block text-title-sm">
-                  <Rich text={ex.kk} />
+          {prompt.examples.map((ex, i) => {
+            const speak = speakerFor(plain(ex.kk));
+            return (
+              <button
+                key={i}
+                onClick={speak}
+                disabled={!speak}
+                className="flex items-center gap-3 rounded-tile bg-berkut-surface p-3 pr-4 text-left transition-colors enabled:hover:bg-berkut-turquoise-soft"
+              >
+                {speak && <span className="iconbtn iconbtn-accent" aria-hidden="true"><Icon name="speaker" size={20} /></span>}
+                <span className="flex-1">
+                  <span lang="kk" className="block text-title-sm">
+                    <Rich text={ex.kk} />
+                  </span>
+                  <span className="block text-small text-berkut-ink-muted">
+                    {ex.en}
+                  </span>
                 </span>
-                <span className="block text-small text-berkut-ink-muted">
-                  {ex.en}
-                </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       )}
 
