@@ -64,6 +64,16 @@ session's runbook; `docs/lesson-sources.json` is its state.
      words and short phrases (4 words max, CI enforces it); list other right
      answers in `alsoAccepted` (ана / мама). Either script is accepted, and
      plain look-alike letters (салем for сәлем) count with a spelling note.
+   **Never show the answer in the question.** What the learner reads before
+   answering must not hold the Kazakh they're asked for. `validateUnits` fails
+   the build on it (`src/core/giveaway.ts`), and names the exercise:
+   - `hintEn`, `promptEn` and a word's English are English only: `"house"`, not
+     `"house — үй"`, and no ending or rule in brackets.
+   - The right reply isn't the line said back (Қайырлы таң! → Сәлем!).
+   - A name, number or loanword in the Kazakh also appears in a wrong option.
+   - `en()` gets at least two words that aren't in the answer.
+   Fix the question rather than the check: keep the meaning in the hint, so it
+   can still be answered.
    Don't use `listen()`: Listening is retired until there is recorded audio.
    The app also turns every lesson's own questions into typed answers and
    right-or-wrong checks for its repeats and review, so authored questions

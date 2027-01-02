@@ -112,6 +112,8 @@ pages, then `sales_open = yes` and `paywall = on`.
   Translate EN→KK, Translate KK→EN, Listening (Web Speech TTS), Match Pairs,
   Fill-in-the-Blank — plus ungraded **teach cards** that explain a rule
   before it's practised.
+- **No question shows its own answer** (`src/core/giveaway.ts`): checked on every
+  lesson in CI, in the content build, and on the repeats a session makes.
 - **In-lesson repetition** (`src/core/session.ts`), Duolingo-style: every
   exercise comes back a few exercises later in another format (KK→EN as
   EN→KK tiles, fill-in-the-blank as the whole sentence…), lessons close with

@@ -313,8 +313,8 @@ insert into public.vocab (id, unit_id, native, english) values
   ('vb-u7-ademi', 'u7', 'әдемі', 'beautiful'),
   ('vb-u7-magan', 'u7', 'маған', 'to me'),
   ('vb-u7-sagan', 'u7', 'саған', 'to you'),
-  ('vb-u7-unaydy', 'u7', 'ұнайды', 'is liked (маған … ұнайды = I like …)'),
-  ('vb-u7-kerek', 'u7', 'керек', 'needed (маған … керек = I need …)'),
+  ('vb-u7-unaydy', 'u7', 'ұнайды', 'is liked'),
+  ('vb-u7-kerek', 'u7', 'керек', 'needed'),
   ('vb-u7-mumkin', 'u7', 'мүмкін', 'maybe'),
   ('vb-u7-kesh', 'u7', 'кеш', 'late'),
   ('vb-u7-nan', 'u7', 'нан', 'bread'),
@@ -322,20 +322,20 @@ insert into public.vocab (id, unit_id, native, english) values
   ('vb-u7-keshe', 'u7', 'кеше', 'yesterday'),
   ('vb-u7-kense', 'u7', 'кеңсе', 'office'),
   ('vb-u7-zhaman', 'u7', 'жаман', 'bad'),
-  ('vb-u7-zhinau', 'u7', 'жинау', 'to gather / tidy (үй жинау = to clean the house)'),
+  ('vb-u7-zhinau', 'u7', 'жинау', 'to gather / tidy'),
   ('vb-u7-ne', 'u7', 'не', 'what'),
-  ('vb-u7-shygu', 'u7', 'шығу', 'to go out / leave (үйден шығу = to leave the house)'),
-  ('vb-u7-otu', 'u7', 'өту', 'to pass (күнім жақсы өтті = my day went well)'),
+  ('vb-u7-shygu', 'u7', 'шығу', 'to go out / leave'),
+  ('vb-u7-otu', 'u7', 'өту', 'to pass'),
   ('vb-u7-uyqy', 'u7', 'ұйқы', 'sleep (noun)'),
-  ('vb-u7-qanu', 'u7', 'қану', 'to get enough (ұйқым қанды = I slept enough)'),
+  ('vb-u7-qanu', 'u7', 'қану', 'to get enough'),
   ('vb-u7-tez', 'u7', 'тез', 'quick'),
   ('vb-u7-tuski_as', 'u7', 'түскі ас', 'lunch'),
   ('vb-u7-keshki_as', 'u7', 'кешкі ас', 'dinner'),
-  ('vb-u7-oqu', 'u7', 'оқу', 'to read / study (оқимын = I read)'),
+  ('vb-u7-oqu', 'u7', 'оқу', 'to read / study'),
   ('vb-u7-zhana', 'u7', 'жаңа', 'new'),
   ('vb-u7-zhyl', 'u7', 'жыл', 'year'),
-  ('vb-u7-kelesi', 'u7', 'келесі', 'next (келесі жылы = next year)'),
-  ('vb-u7-otken', 'u7', 'өткен', 'last / past (өткен аптада = last week)'),
+  ('vb-u7-kelesi', 'u7', 'келесі', 'next'),
+  ('vb-u7-otken', 'u7', 'өткен', 'last / past'),
   ('vb-u7-saiabaq', 'u7', 'саябақ', 'park')
 on conflict (id) do update set
   unit_id=excluded.unit_id, native=excluded.native, english=excluded.english;
@@ -355,9 +355,9 @@ insert into public.exercises (id, lesson_id, "order", type, prompt, status, conf
   ('u0-b1-e5', 'u0-b1', 5, 'LISTENING', '{"type":"LISTENING","audioKk":"әдемі","options":["адемі","әдеми","әдемі"],"correctAns":"әдемі"}'::jsonb, 'active', 'high'),
   ('u0-b1-e6', 'u0-b1', 6, 'TRANSLATE_KK_EN', '{"type":"TRANSLATE_KK_EN","promptKk":"дәрігер","options":["doctor","teacher","world","child"],"correctAns":"doctor"}'::jsonb, 'active', 'high'),
   ('u0-b1-e7', 'u0-b1', 7, 'TEACH', '{"type":"TEACH","title":"Ө, Ү and Ұ","body":["**Ө** — like the *ea* in *early*.","**Ү** — say *oo* with your tongue pushed forward (like German *ü*).","**Ұ** — a short *u*, like in *pull*, with the tongue pulled back."],"examples":[{"kk":"өнер","en":"art"},{"kk":"өзен","en":"river"},{"kk":"үй","en":"house"},{"kk":"үш","en":"three"},{"kk":"ұл","en":"son / boy"},{"kk":"ұзын","en":"long"}]}'::jsonb, 'active', 'high'),
-  ('u0-b1-e8', 'u0-b1', 8, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","й"],"options":["ү","ұ","ө"],"correctAns":"ү","hintEn":"house — үй"}'::jsonb, 'active', 'high'),
-  ('u0-b1-e9', 'u0-b1', 9, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","л"],"options":["ө","ү","ұ"],"correctAns":"ұ","hintEn":"son / boy — ұл"}'::jsonb, 'active', 'high'),
-  ('u0-b1-e10', 'u0-b1', 10, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","зен"],"options":["о","ә","ө"],"correctAns":"ө","hintEn":"river — өзен"}'::jsonb, 'active', 'high'),
+  ('u0-b1-e8', 'u0-b1', 8, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","й"],"options":["ү","ұ","ө"],"correctAns":"ү","hintEn":"house"}'::jsonb, 'active', 'high'),
+  ('u0-b1-e9', 'u0-b1', 9, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","л"],"options":["ө","ү","ұ"],"correctAns":"ұ","hintEn":"son / boy"}'::jsonb, 'active', 'high'),
+  ('u0-b1-e10', 'u0-b1', 10, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","зен"],"options":["о","ә","ө"],"correctAns":"ө","hintEn":"river"}'::jsonb, 'active', 'high'),
   ('u0-b1-e11', 'u0-b1', 11, 'LISTENING', '{"type":"LISTENING","audioKk":"үш","options":["іш","үш","ұш"],"correctAns":"үш"}'::jsonb, 'active', 'high'),
   ('u0-b1-e12', 'u0-b1', 12, 'MATCH_PAIRS', '{"type":"MATCH_PAIRS","pairs":[{"kazakh":"үй","english":"house"},{"kazakh":"ұл","english":"son"},{"kazakh":"өзен","english":"river"},{"kazakh":"бір","english":"one"},{"kazakh":"әдемі","english":"beautiful"}]}'::jsonb, 'active', 'high'),
   ('u0-b1-e13', 'u0-b1', 13, 'TRANSLATE_KK_EN', '{"type":"TRANSLATE_KK_EN","promptKk":"өнер","options":["world","art","river","apricot"],"correctAns":"art"}'::jsonb, 'active', 'high')
@@ -370,8 +370,8 @@ insert into public.exercises (id, lesson_id, "order", type, prompt, status, conf
   ('u0-b2-e1', 'u0-b2', 1, 'TEACH', '{"type":"TEACH","title":"Қ and Ғ","body":["**Қ** is a deep *k* made at the back of the throat.","**Ғ** is a soft, gargled *g* — close to the French *r*."],"examples":[{"kk":"қар","en":"snow"},{"kk":"қыс","en":"winter"},{"kk":"ақша","en":"money"},{"kk":"аға","en":"elder brother"},{"kk":"ағаш","en":"tree"},{"kk":"тоғыз","en":"nine"}]}'::jsonb, 'active', 'high'),
   ('u0-b2-e2', 'u0-b2', 2, 'TRANSLATE_KK_EN', '{"type":"TRANSLATE_KK_EN","promptKk":"қар","options":["money","snow","winter","tree"],"correctAns":"snow"}'::jsonb, 'active', 'high'),
   ('u0-b2-e3', 'u0-b2', 3, 'TRANSLATE_KK_EN', '{"type":"TRANSLATE_KK_EN","promptKk":"ағаш","options":["snow","river","tree","nine"],"correctAns":"tree"}'::jsonb, 'active', 'high'),
-  ('u0-b2-e4', 'u0-b2', 4, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","ар"],"options":["қ","к","ғ"],"correctAns":"қ","hintEn":"snow — қар"}'::jsonb, 'active', 'high'),
-  ('u0-b2-e5', 'u0-b2', 5, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["а","а"],"options":["қ","ғ","г"],"correctAns":"ғ","hintEn":"elder brother — аға"}'::jsonb, 'active', 'high'),
+  ('u0-b2-e4', 'u0-b2', 4, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","ар"],"options":["қ","к","ғ"],"correctAns":"қ","hintEn":"snow"}'::jsonb, 'active', 'high'),
+  ('u0-b2-e5', 'u0-b2', 5, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["а","а"],"options":["қ","ғ","г"],"correctAns":"ғ","hintEn":"elder brother"}'::jsonb, 'active', 'high'),
   ('u0-b2-e6', 'u0-b2', 6, 'LISTENING', '{"type":"LISTENING","audioKk":"ақша","options":["аша","ағша","ақша"],"correctAns":"ақша"}'::jsonb, 'active', 'high'),
   ('u0-b2-e7', 'u0-b2', 7, 'TEACH', '{"type":"TEACH","title":"Ң and Һ","body":["**Ң** is the *ng* in *song* — never a separate *n* + *g*.","**Һ** is the English *h*. It''s rare: only a handful of words use it."],"examples":[{"kk":"өлең","en":"song / poem"},{"kk":"он","en":"ten"},{"kk":"оң","en":"right (side)"},{"kk":"айдаһар","en":"dragon"}],"tip":"**он** = ten, but **оң** = right. One letter changes the meaning!"}'::jsonb, 'active', 'high'),
   ('u0-b2-e8', 'u0-b2', 8, 'MULTIPLE_CHOICE', '{"type":"MULTIPLE_CHOICE","promptKk":"он","questionEn":"What does this mean?","options":["ten","son","right","snow"],"correctAns":"ten"}'::jsonb, 'active', 'high'),
@@ -389,10 +389,10 @@ insert into public.exercises (id, lesson_id, "order", type, prompt, status, conf
   ('u0-b3-e2', 'u0-b3', 2, 'MATCH_PAIRS', '{"type":"MATCH_PAIRS","pairs":[{"kazakh":"қар","english":"snow"},{"kazakh":"ағаш","english":"tree"},{"kazakh":"үй","english":"house"},{"kazakh":"тіл","english":"language"},{"kazakh":"өзен","english":"river"}]}'::jsonb, 'active', 'high'),
   ('u0-b3-e3', 'u0-b3', 3, 'MATCH_PAIRS', '{"type":"MATCH_PAIRS","pairs":[{"kazakh":"бір","english":"one"},{"kazakh":"екі","english":"two"},{"kazakh":"үш","english":"three"},{"kazakh":"тоғыз","english":"nine"},{"kazakh":"он","english":"ten"}]}'::jsonb, 'active', 'high'),
   ('u0-b3-e4', 'u0-b3', 4, 'LISTENING', '{"type":"LISTENING","audioKk":"айдаһар","options":["айдағар","айдар","айдаһар"],"correctAns":"айдаһар"}'::jsonb, 'active', 'high'),
-  ('u0-b3-e5', 'u0-b3', 5, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","ір"],"options":["б","п","м"],"correctAns":"б","hintEn":"one — бір"}'::jsonb, 'active', 'high'),
+  ('u0-b3-e5', 'u0-b3', 5, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["","ір"],"options":["б","п","м"],"correctAns":"б","hintEn":"one"}'::jsonb, 'active', 'high'),
   ('u0-b3-e6', 'u0-b3', 6, 'TRANSLATE_KK_EN', '{"type":"TRANSLATE_KK_EN","promptKk":"екі","options":["one","nine","two","three"],"correctAns":"two"}'::jsonb, 'active', 'high'),
-  ('u0-b3-e7', 'u0-b3', 7, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["а","аш"],"options":["ғ","қ","г"],"correctAns":"ғ","hintEn":"tree — ағаш"}'::jsonb, 'active', 'high'),
-  ('u0-b3-e8', 'u0-b3', 8, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["өле",""],"options":["ң","г","н"],"correctAns":"ң","hintEn":"song / poem — өлең"}'::jsonb, 'active', 'high'),
+  ('u0-b3-e7', 'u0-b3', 7, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["а","аш"],"options":["ғ","қ","г"],"correctAns":"ғ","hintEn":"tree"}'::jsonb, 'active', 'high'),
+  ('u0-b3-e8', 'u0-b3', 8, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["өле",""],"options":["ң","г","н"],"correctAns":"ң","hintEn":"song / poem"}'::jsonb, 'active', 'high'),
   ('u0-b3-e9', 'u0-b3', 9, 'MULTIPLE_CHOICE', '{"type":"MULTIPLE_CHOICE","questionEn":"Which letter is special to Kazakh?","options":["Қ","Г","К","Х"],"correctAns":"Қ","scriptOptions":"kk"}'::jsonb, 'active', 'high'),
   ('u0-b3-e10', 'u0-b3', 10, 'MULTIPLE_CHOICE', '{"type":"MULTIPLE_CHOICE","questionEn":"Which letter is special to Kazakh?","options":["О","Е","У","Ө"],"correctAns":"Ө","scriptOptions":"kk"}'::jsonb, 'active', 'high'),
   ('u0-b3-e11', 'u0-b3', 11, 'TRANSLATE_KK_EN', '{"type":"TRANSLATE_KK_EN","promptKk":"әлем","options":["world","beautiful","art","hello"],"correctAns":"world"}'::jsonb, 'active', 'high'),
@@ -414,7 +414,7 @@ insert into public.exercises (id, lesson_id, "order", type, prompt, status, conf
   ('u1-b1-e9', 'u1-b1', 9, 'MATCH_PAIRS', '{"type":"MATCH_PAIRS","pairs":[{"kazakh":"таң","english":"morning"},{"kazakh":"күн","english":"day"},{"kazakh":"кеш","english":"evening"},{"kazakh":"түн","english":"night"},{"kazakh":"сәлем","english":"hi"}]}'::jsonb, 'active', 'high'),
   ('u1-b1-e10', 'u1-b1', 10, 'FILL_BLANK', '{"type":"FILL_BLANK","sentenceKkParts":["Қайырлы ","!"],"options":["түн","кеш","таң"],"correctAns":"таң","hintEn":"Good morning!"}'::jsonb, 'active', 'high'),
   ('u1-b1-e11', 'u1-b1', 11, 'TRANSLATE_EN_KK', '{"type":"TRANSLATE_EN_KK","promptEn":"Good afternoon!","tiles":["Қайырлы","күн","таң","сәлем"],"correctAns":["Қайырлы","күн"]}'::jsonb, 'active', 'high'),
-  ('u1-b1-e12', 'u1-b1', 12, 'CHOOSE_REPLY', '{"type":"CHOOSE_REPLY","lineKk":"Қайырлы таң!","lineEn":"Good morning!","options":["Қайырлы түн!","Қайырлы таң!","Қайырлы кеш!"],"correctAns":"Қайырлы таң!"}'::jsonb, 'active', 'high')
+  ('u1-b1-e12', 'u1-b1', 12, 'CHOOSE_REPLY', '{"type":"CHOOSE_REPLY","lineKk":"Қайырлы таң!","lineEn":"Good morning!","options":["Қайырлы түн!","Сәлеметсіз бе!","Қайырлы кеш!"],"correctAns":"Сәлеметсіз бе!"}'::jsonb, 'active', 'high')
 on conflict (id) do update set
   lesson_id=excluded.lesson_id, "order"=excluded."order", type=excluded.type,
   prompt=excluded.prompt, status=excluded.status, confidence=excluded.confidence;
@@ -470,7 +470,7 @@ insert into public.exercises (id, lesson_id, "order", type, prompt, status, conf
   ('u1-b4-e9', 'u1-b4', 9, 'MATCH_PAIRS', '{"type":"MATCH_PAIRS","pairs":[{"kazakh":"иә","english":"yes"},{"kazakh":"жоқ","english":"no"},{"kazakh":"рақмет","english":"thank you"},{"kazakh":"көріскенше","english":"see you"},{"kazakh":"сау бол","english":"bye"}]}'::jsonb, 'active', 'high'),
   ('u1-b4-e10', 'u1-b4', 10, 'TRANSLATE_EN_KK', '{"type":"TRANSLATE_EN_KK","promptEn":"Welcome!","tiles":["Қош","келдіңіз","сау","бол"],"correctAns":["Қош","келдіңіз"]}'::jsonb, 'active', 'high'),
   ('u1-b4-e11', 'u1-b4', 11, 'TRANSLATE_EN_KK', '{"type":"TRANSLATE_EN_KK","promptEn":"Bye! (to a friend)","tiles":["Сау","бол","Қош","болыңыз"],"correctAns":["Сау","бол"]}'::jsonb, 'active', 'high'),
-  ('u1-b4-e12', 'u1-b4', 12, 'CHOOSE_REPLY', '{"type":"CHOOSE_REPLY","lineKk":"Сау болыңыз!","lineEn":"Goodbye! (polite)","options":["Сәлем!","Сау болыңыз!","Қош келдіңіз!"],"correctAns":"Сау болыңыз!"}'::jsonb, 'active', 'high')
+  ('u1-b4-e12', 'u1-b4', 12, 'CHOOSE_REPLY', '{"type":"CHOOSE_REPLY","lineKk":"Сау болыңыз!","lineEn":"Goodbye! (polite)","options":["Сәлем!","Көріскенше!","Қош келдіңіз!"],"correctAns":"Көріскенше!"}'::jsonb, 'active', 'high')
 on conflict (id) do update set
   lesson_id=excluded.lesson_id, "order"=excluded."order", type=excluded.type,
   prompt=excluded.prompt, status=excluded.status, confidence=excluded.confidence;
